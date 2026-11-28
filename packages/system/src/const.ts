@@ -66,7 +66,7 @@ export const MetadataRelays = ["wss://purplepag.es/", "wss://user.kindpag.es/"]
 export const DefaultRelays = [
   "wss://relay.damus.io",
   "wss://nos.lol",
-  "wss://relay.nostr.band",
+  "wss://relay.ditto.pub",
   "wss://relay.snort.social",
   "wss://nostr.wine",
 ]
