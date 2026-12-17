@@ -3,7 +3,7 @@
   "workspaces": ["packages/*"],
   "scripts": {
     "start": "bun run build && bun --cwd=packages/app run start",
-    "build": "bun --cwd=packages/shared run build && bun --cwd=packages/system run build && bun --cwd=packages/system-react run build && bun --cwd=packages/wallet run build && bun --cwd=packages/worker-relay run build && bun --cwd=packages/bun-sqlite-relay run build && bun --cwd=packages/app run build",
+    "build": "bun --cwd=packages/shared run build && bun --cwd=packages/brand run build && bun --cwd=packages/system run build && bun --cwd=packages/system-react run build && bun --cwd=packages/wallet run build && bun --cwd=packages/worker-relay run build && bun --cwd=packages/bun-sqlite-relay run build && bun --cwd=packages/app run build",
     "docs:dev": "bunx --bun vitepress dev docs",
     "docs:build": "bunx --bun vitepress build docs",
     "push-prod": "git switch snort-prod && git merge --ff-only main && git push && git checkout main",

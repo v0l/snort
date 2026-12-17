@@ -11,6 +11,7 @@ Nostr UI client. TypeScript, React 19, Vite, Bun workspaces monorepo.
 | Package | Purpose | Build |
 |---------|---------|-------|
 | `shared` | Utilities (`@snort/shared`) | `tsc` |
+| `brand` | Brand logos, React components & style guide (`@snort/brand`) | `tsc` |
 | `system` | Core Nostr library (`@snort/system`) | `tsc` |
 | `system-react` | React hooks for system (`@snort/system-react`) | `tsc` + copy CSS |
 | `system-wasm` | WASM crypto (`@snort/system-wasm`) | `wasm-pack` (not tsc!) |
@@ -23,7 +24,7 @@ Nostr UI client. TypeScript, React 19, Vite, Bun workspaces monorepo.
 ### Build order (matters — dependencies must build first)
 
 ```
-shared → system → system-react → wallet → worker-relay → app
+shared → brand → system → system-react → wallet → worker-relay → app
 ```
 
 `system-wasm`, `system-svelte`, and `bot` are not in the root build chain.

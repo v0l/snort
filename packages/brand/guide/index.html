@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snort — Logo Style Guide</title>
+    <style>
+      :root {
+        --bg: #000000;
+        --surface: #0b0b0c;
+        --surface-2: #141416;
+        --border: #262629;
+        --ink: #ffffff;
+        --muted: #a1a1aa;
+        --primary: #ff3f15;
+        --accent: #ac88ff;
+        --success: #2ad544;
+        --danger: #ff6053;
+        --grid-line: rgba(255, 63, 21, 0.45);
+        --grid-fill: rgba(255, 63, 21, 0.1);
+        --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      [data-theme="light"] {
+        --bg: #ffffff;
+        --surface: #f7f7f8;
+        --surface-2: #efefef;
+        --border: #e2e2e6;
+        --ink: #0f0f0f;
+        --muted: #5c6c92;
+        --accent: #7139f1;
+        --grid-line: rgba(255, 63, 21, 0.55);
+        --grid-fill: rgba(255, 63, 21, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px 96px;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        backdrop-filter: blur(14px);
+        background: color-mix(in srgb, var(--bg) 82%, transparent);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .topbar-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .topbar-tag {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        border-left: 1px solid var(--border);
+        padding-left: 12px;
+      }
+
+      .topbar-nav {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .topbar-nav a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .topbar-nav a:hover {
+        color: var(--ink);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--ink);
+        font: 600 13px/1 var(--font-sans);
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+
+      .btn:hover {
+        border-color: var(--ink);
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        border-color: #ffffff;
+        filter: brightness(1.06);
+      }
+
+      .btn-sm {
+        padding: 6px 11px;
+        font-size: 12px;
+      }
+
+      .hero {
+        padding: 64px 0 48px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .eyebrow {
+        display: inline-block;
+        font: 600 12px/1 var(--font-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--primary);
+        margin-bottom: 14px;
+      }
+
+      h1 {
+        margin: 0 0 14px;
+        font-size: clamp(30px, 4vw, 44px);
+        line-height: 1.12;
+        letter-spacing: -0.025em;
+      }
+
+      .lead {
+        margin: 0 0 32px;
+        max-width: 660px;
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      .hero-stage {
+        position: relative;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        background: var(--surface);
+        padding: 56px 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        overflow: hidden;
+      }
+
+      .hero-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .clearspace-box {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+        border: 1px dashed transparent;
+        transition: border-color 0.2s ease, background 0.2s ease;
+      }
+
+      .show-grid .clearspace-box {
+        border-color: var(--grid-line);
+        background: var(--grid-fill);
+      }
+
+      .clearspace-inner {
+        position: relative;
+        display: inline-flex;
+        border: 1px solid transparent;
+      }
+
+      .show-grid .clearspace-inner {
+        border-color: var(--grid-line);
+      }
+
+      .grid-badge {
+        position: absolute;
+        font: 600 11px/1 var(--font-mono);
+        color: var(--primary);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+
+      .show-grid .grid-badge {
+        opacity: 1;
+      }
+
+      .grid-badge.top {
+        top: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .grid-badge.bottom {
+        bottom: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .grid-badge.left {
+        left: 6px;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+
+      .grid-badge.right {
+        right: 6px;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+
+      section {
+        padding: 56px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      section:last-of-type {
+        border-bottom: none;
+      }
+
+      h2 {
+        margin: 0 0 8px;
+        font-size: 24px;
+        letter-spacing: -0.02em;
+      }
+
+      .section-sub {
+        margin: 0 0 28px;
+        color: var(--muted);
+        max-width: 680px;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 18px;
+      }
+
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .card-preview {
+        min-height: 156px;
+        padding: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+
+      .card-body {
+        padding: 16px 18px 18px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+      }
+
+      .card-title {
+        font-weight: 600;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .card-meta {
+        font: 500 12px/1.4 var(--font-mono);
+        color: var(--muted);
+      }
+
+      .card-desc {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .card-actions {
+        margin-top: auto;
+        padding-top: 8px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .pill {
+        font: 600 11px/1 var(--font-mono);
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+
+      .swatch-chip {
+        height: 86px;
+        width: 100%;
+        border-bottom: 1px solid var(--border);
+        cursor: pointer;
+        position: relative;
+      }
+
+      .swatch-chip::after {
+        content: "Click to copy";
+        position: absolute;
+        right: 10px;
+        bottom: 8px;
+        font: 600 11px/1 var(--font-mono);
+        padding: 4px 7px;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.55);
+        color: #ffffff;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+      }
+
+      .swatch-chip:hover::after {
+        opacity: 1;
+      }
+
+      .scale-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 32px;
+        padding: 28px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+      }
+
+      .scale-item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .scale-label {
+        font: 500 12px/1 var(--font-mono);
+        color: var(--muted);
+      }
+
+      .slider-panel {
+        margin-top: 18px;
+        padding: 20px 24px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .slider-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .slider-stage {
+        min-height: 112px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+        padding: 20px;
+      }
+
+      input[type="range"] {
+        accent-color: var(--primary);
+        width: 240px;
+      }
+
+      .rule-card {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: var(--surface);
+        overflow: hidden;
+      }
+
+      .rule-visual {
+        height: 124px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: #080809;
+        color: #ffffff;
+      }
+
+      .rule-caption {
+        padding: 12px 16px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .badge-do {
+        color: var(--success);
+        font-weight: 700;
+      }
+
+      .badge-dont {
+        color: var(--danger);
+        font-weight: 700;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: var(--ink);
+        color: var(--bg);
+        padding: 10px 16px;
+        border-radius: 999px;
+        font: 600 13px/1 var(--font-sans);
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+        pointer-events: none;
+        z-index: 50;
+      }
+
+      .toast.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 720px) {
+        .topbar-nav {
+          display: none;
+        }
+        .hero-stage {
+          padding: 36px 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <span id="nav-logo"></span>
+          <span class="topbar-tag">Logo Style Guide</span>
+        </div>
+        <nav class="topbar-nav" aria-label="Sections">
+          <a href="#lockups">Lockups</a>
+          <a href="#pairings">Color Pairings</a>
+          <a href="#palette">Palette</a>
+          <a href="#sizing">Clear Space &amp; Sizing</a>
+          <a href="#rules">Do's &amp; Don'ts</a>
+        </nav>
+        <button type="button" class="btn" id="theme-toggle">Light Mode</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="hero">
+        <span class="eyebrow">@snort/brand · Identity System</span>
+        <h1>Snort Logo Style Guide</h1>
+        <p class="lead">
+          Official geometric wordmark, standalone snout mark, color specifications, clear-space ratios, and
+          downloadable SVG assets for Snort products and community materials.
+        </p>
+
+        <div class="hero-stage" id="hero-stage">
+          <div class="clearspace-box">
+            <span class="grid-badge top">1x (0.25H)</span>
+            <span class="grid-badge bottom">1x (0.25H)</span>
+            <span class="grid-badge left">1x</span>
+            <span class="grid-badge right">1x</span>
+            <div class="clearspace-inner" id="hero-wordmark"></div>
+          </div>
+
+          <div class="hero-controls">
+            <button type="button" class="btn" id="grid-toggle">Show Clear-Space Grid</button>
+            <button type="button" class="btn btn-primary" id="hero-download">Download Wordmark SVG</button>
+            <button type="button" class="btn" id="hero-copy">Copy SVG Markup</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="lockups">
+        <h2>Logo Lockups &amp; Assets</h2>
+        <p class="section-sub">
+          Use the full <strong>SNORT</strong> wordmark as the primary brand signature. Switch to the standalone
+          <strong>Snout Mark</strong> (derived directly from the <code>O</code>) in tight spaces such as compact
+          navigation rails, mobile headers, and avatars.
+        </p>
+
+        <div class="grid-3" id="lockup-grid"></div>
+      </section>
+
+      <section id="pairings">
+        <h2>Approved Color Pairings</h2>
+        <p class="section-sub">
+          Maintain crisp visual contrast on every surface. In application UI, prefer <code>currentColor</code> so the
+          mark seamlessly adapts between dark and light themes.
+        </p>
+
+        <div class="grid-2" id="pairings-grid"></div>
+      </section>
+
+      <section id="palette">
+        <h2>Brand Color Palette</h2>
+        <p class="section-sub">Click any color swatch to copy its hex code.</p>
+        <div class="grid-4" id="palette-grid"></div>
+      </section>
+
+      <section id="sizing">
+        <h2>Clear Space &amp; Minimum Size</h2>
+        <p class="section-sub">
+          Clear space is anchored to <code>1x</code> — the height of one snout nostril (<code>22</code> units on the
+          <code>89</code>-unit grid, or <strong>25% of logo height</strong>). Never render the wordmark below
+          <strong>20px</strong> tall or the snout mark below <strong>16px</strong>.
+        </p>
+
+        <div class="scale-row" id="scale-row"></div>
+
+        <div class="slider-panel">
+          <div class="slider-header">
+            <div>
+              <strong>Interactive Size Check</strong>
+              <span class="card-meta" id="size-readout" style="margin-left: 10px;"></span>
+            </div>
+            <label style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted);">
+              Height
+              <input type="range" id="size-slider" min="16" max="88" value="36" />
+            </label>
+          </div>
+          <div class="slider-stage" id="slider-stage"></div>
+        </div>
+      </section>
+
+      <section id="rules">
+        <h2>Usage Do's &amp; Don'ts</h2>
+        <p class="section-sub">Preserve the geometry, proportions, and high-contrast clarity of the Snort mark.</p>
+
+        <div class="grid-3" id="rules-grid"></div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const WORDMARK_PATH =
+        "M31.9299 88.38C25.5239 88.3788 19.6673 87.2288 14.52 84.96C9.37 82.7 4.89 79.48 1.19 75.4L0 74.08L13.84 58.22L15.35 59.6C17.67 61.71 20.24 63.39 22.99 64.58C25.69 65.75 28.59 66.34 31.6 66.34C34.61 66.34 36.88 65.79 38.64 64.71C40.13 63.8 40.82 62.57 40.82 60.86C40.82 59.64 40.53 58.75 39.92 58.15C39.15 57.39 38.09 56.77 36.74 56.32C35.18 55.8 33.39 55.34 31.43 54.95C29.34 54.54 27.15 54.03 24.92 53.43C21.81 52.6 18.85 51.52 16.11 50.23C13.29 48.9 10.79 47.21 8.66 45.2C6.48 43.15 4.75 40.62 3.52 37.71C2.28 34.8 1.66 31.3 1.66 27.3C1.66 23.3 2.42 19.34 3.92 15.98C5.42 12.61 7.58001 9.7 10.32 7.31C13.04 4.95 16.3 3.12 20.01 1.86C23.69 0.620001 27.77 0 32.14 0C38.34 0 44.06 1.17 49.14 3.48C54.21 5.78 58.64 9.02 62.33 13.09L63.52 14.4L49.76 30.32L48.24 28.85C46.06 26.74 43.58 25.04 40.87 23.78C38.21 22.55 35.43 21.93 32.58 21.93C29.91 21.93 27.76 22.45 26.19 23.47C24.86 24.34 24.24 25.49 24.24 27.08C24.24 28.24 24.49 29.1 24.98 29.63C25.62 30.32 26.54 30.91 27.72 31.38C29.06 31.92 30.64 32.36 32.41 32.7C34.36 33.08 36.48 33.57 38.71 34.16C41.85 34.98 44.9 35.97 47.78 37.09C50.79 38.26 53.49 39.83 55.81 41.76C58.19 43.74 60.11 46.24 61.51 49.21C62.92 52.18 63.63 55.88 63.63 60.19C63.63 64.78 62.83 68.89 61.25 72.4C59.66 75.93 57.41 78.93 54.55 81.31C51.72 83.67 48.32 85.46 44.44 86.64C40.6428 87.7892 36.4362 88.3791 31.9299 88.38ZM127.73 87.07L93.78 41.29V87.07H71.74V1.34H91.47L123.55 44.68V1.34H145.59V87.07H127.73ZM277.44 60.56L290.75 87.07H315.67L299.07 55.94C303.09 53.51 306.28 50.3 308.56 46.36C311.15 41.89 312.46 36.71 312.46 30.95C312.46 26.76 311.75 22.81 310.34 19.22C308.93 15.6 306.83 12.42 304.1 9.77C301.38 7.14 298.01 5.05 294.06 3.56C290.14 2.09 285.67 1.34 280.76 1.34H249.06V87.07H271.1V60.56H277.44ZM287.36 36.98C285.71 38.53 283.45 39.29 280.43 39.29H271.1V22.61H280.43C283.44 22.61 285.71 23.36 287.36 24.92C288.97 26.45 289.76 28.42 289.76 30.95C289.76 33.48 288.97 35.45 287.36 36.98ZM340.25 87.07V22.61H318V1.34H384V22.61H362.29V87.07H340.25ZM228.77 12.76C232.72 16.71 235.86 21.44 238.11 26.82C240.37 32.22 241.51 38.08 241.51 44.26C241.51 50.44 240.37 56.29 238.11 61.65C235.85 67 232.71 71.7 228.77 75.65C224.83 79.6 220.09 82.74 214.71 84.99C209.31 87.25 203.45 88.39 197.27 88.39C191.09 88.39 185.24 87.25 179.88 84.99C174.53 82.74 169.82 79.59 165.88 75.65C161.93 71.71 158.79 67 156.54 61.65C154.28 56.29 153.14 50.44 153.14 44.26C153.14 38.08 154.28 32.21 156.54 26.82C158.79 21.44 161.93 16.71 165.88 12.76C169.82 8.81999 174.53 5.66999 179.88 3.41999C185.24 1.15999 191.09 0.019989 197.27 0.019989C203.45 0.019989 209.32 1.15999 214.71 3.41999C220.09 5.66999 224.82 8.81999 228.77 12.76ZM189.23 52.14C190.17 51.17 190.93 50.01 191.46 48.67L191.47 48.66C192.01 47.32 192.28 45.83 192.28 44.25C192.28 42.67 192.01 41.18 191.47 39.84C190.93 38.5 190.18 37.32 189.23 36.34C188.28 35.36 187.13 34.59 185.82 34.04C184.5 33.49 183.08 33.21 181.5 33.21C179.92 33.21 178.46 33.49 177.16 34.04C175.86 34.59 174.74 35.36 173.81 36.34C172.87 37.33 172.13 38.51 171.59 39.85C171.05 41.19 170.78 42.67 170.78 44.26C170.78 45.85 171.05 47.33 171.59 48.67C172.12 50.01 172.87 51.18 173.8 52.14C174.73 53.1 175.86 53.87 177.16 54.42C178.46 54.97 179.95 55.25 181.5 55.25C183.05 55.25 184.5 54.97 185.82 54.42C187.14 53.87 188.29 53.1 189.23 52.14ZM220.72 52.14C221.66 51.17 222.42 50.01 222.95 48.67L222.96 48.66C223.5 47.32 223.77 45.83 223.77 44.25C223.77 42.67 223.5 41.18 222.96 39.84C222.42 38.5 221.67 37.32 220.72 36.34C219.77 35.36 218.62 34.59 217.31 34.04C215.99 33.49 214.57 33.21 212.99 33.21C211.41 33.21 209.95 33.49 208.65 34.04C207.35 34.59 206.23 35.36 205.3 36.34C204.36 37.33 203.62 38.51 203.08 39.85C202.54 41.19 202.27 42.67 202.27 44.26C202.27 45.85 202.54 47.33 203.08 48.67C203.61 50.01 204.36 51.18 205.29 52.14C206.22 53.1 207.35 53.87 208.65 54.42C209.95 54.97 211.44 55.25 212.99 55.25C214.54 55.25 215.99 54.97 217.31 54.42C218.63 53.87 219.78 53.1 220.72 52.14Z"
+
+      const MARK_PATH =
+        "M75.95 13.06C79.9 17.01 83.04 21.74 85.29 27.12C87.55 32.52 88.69 38.38 88.69 44.56C88.69 50.74 87.55 56.59 85.29 61.95C83.03 67.3 79.89 72 75.95 75.95C72.01 79.9 67.27 83.04 61.89 85.29C56.49 87.55 50.63 88.69 44.45 88.69C38.27 88.69 32.42 87.55 27.06 85.29C21.71 83.04 17 79.89 13.06 75.95C9.11 72.01 5.97 67.3 3.72 61.95C1.46 56.59 0.31 50.74 0.31 44.56C0.31 38.38 1.46 32.51 3.72 27.12C5.97 21.74 9.11 17.01 13.06 13.06C17 9.11 21.71 5.96 27.06 3.71C32.42 1.45 38.27 0.31 44.45 0.31C50.63 0.31 56.5 1.45 61.89 3.71C67.27 5.96 72 9.11 75.95 13.06ZM36.41 52.44C37.34 51.47 38.11 50.31 38.64 48.97L38.65 48.96C39.19 47.62 39.46 46.13 39.46 44.55C39.46 42.97 39.19 41.48 38.65 40.14C38.11 38.8 37.36 37.62 36.41 36.64C35.46 35.66 34.31 34.89 33 34.34C31.68 33.79 30.26 33.51 28.68 33.51C27.09 33.51 25.64 33.79 24.34 34.34C23.04 34.89 21.92 35.66 20.99 36.64C20.05 37.63 19.31 38.81 18.77 40.15C18.23 41.49 17.96 42.97 17.96 44.56C17.96 46.15 18.23 47.63 18.77 48.97C19.3 50.31 20.05 51.48 20.98 52.44C21.91 53.4 23.04 54.17 24.34 54.72C25.64 55.27 27.13 55.55 28.68 55.55C30.23 55.55 31.68 55.27 33 54.72C34.31 54.17 35.47 53.4 36.41 52.44ZM67.9 52.44C68.84 51.47 69.59 50.31 70.13 48.97L70.14 48.96C70.68 47.62 70.95 46.13 70.95 44.55C70.95 42.97 70.68 41.48 70.14 40.14C69.59 38.8 68.84 37.62 67.9 36.64C66.95 35.66 65.8 34.89 64.49 34.34C63.17 33.79 61.75 33.51 60.17 33.51C58.59 33.51 57.13 33.79 55.83 34.34C54.53 34.89 53.41 35.66 52.48 36.64C51.54 37.63 50.8 38.81 50.26 40.15C49.72 41.49 49.45 42.97 49.45 44.56C49.45 46.15 49.72 47.63 50.26 48.97C50.79 50.31 51.54 51.48 52.47 52.44C53.4 53.4 54.53 54.17 55.83 54.72C57.13 55.27 58.62 55.55 60.17 55.55C61.72 55.55 63.17 55.27 64.49 54.72C65.81 54.17 66.96 53.4 67.9 52.44Z"
+
+      function wordmarkSvg(fill, height) {
+        const w = height ? Math.round((height * 387) / 89) : 387
+        const h = height || 89
+        return `<svg width="${w}" height="${h}" viewBox="0 0 387 89" fill="none" xmlns="http://www.w3.org/2000/svg">\n<path fill-rule="evenodd" clip-rule="evenodd" d="${WORDMARK_PATH}" fill="${fill}"/>\n</svg>`
+      }
+
+      function markSvg(fill, size) {
+        const s = size || 89
+        return `<svg width="${s}" height="${s}" viewBox="0 0 89 89" fill="none" xmlns="http://www.w3.org/2000/svg">\n<path fill-rule="evenodd" clip-rule="evenodd" d="${MARK_PATH}" fill="${fill}"/>\n</svg>`
+      }
+
+      function iconSvg(bg, fg, border, size) {
+        const s = size || 128
+        const rect = border
+          ? `<rect x="1" y="1" width="126" height="126" rx="27" fill="${bg}" stroke="${border}" stroke-width="2"/>`
+          : `<rect width="128" height="128" rx="28" fill="${bg}"/>`
+        return `<svg width="${s}" height="${s}" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">\n${rect}\n<g transform="translate(24 24) scale(0.898876)">\n<path fill-rule="evenodd" clip-rule="evenodd" d="${MARK_PATH}" fill="${fg}"/>\n</g>\n</svg>`
+      }
+
+      let toastTimer = null
+      function showToast(message) {
+        const el = document.getElementById("toast")
+        el.textContent = message
+        el.classList.add("visible")
+        clearTimeout(toastTimer)
+        toastTimer = setTimeout(() => el.classList.remove("visible"), 2000)
+      }
+
+      function copyText(text, label) {
+        navigator.clipboard.writeText(text).then(() => showToast(`Copied ${label}`))
+      }
+
+      function downloadSvg(filename, content) {
+        const blob = new Blob([content], { type: "image/svg+xml;charset=utf-8" })
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement("a")
+        link.href = url
+        link.download = filename
+        link.click()
+        URL.revokeObjectURL(url)
+        showToast(`Downloaded ${filename}`)
+      }
+
+      // Top bar & Hero
+      document.getElementById("nav-logo").innerHTML = wordmarkSvg("currentColor", 22)
+      document.getElementById("hero-wordmark").innerHTML = wordmarkSvg("currentColor", 72)
+
+      document.getElementById("theme-toggle").addEventListener("click", e => {
+        const root = document.documentElement
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark"
+        root.setAttribute("data-theme", next)
+        e.currentTarget.textContent = next === "dark" ? "Light Mode" : "Dark Mode"
+      })
+
+      document.getElementById("grid-toggle").addEventListener("click", e => {
+        const stage = document.getElementById("hero-stage")
+        const active = stage.classList.toggle("show-grid")
+        e.currentTarget.textContent = active ? "Hide Clear-Space Grid" : "Show Clear-Space Grid"
+      })
+
+      document.getElementById("hero-download").addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark"
+        const tone = isDark ? "white" : "black"
+        downloadSvg(`snort-wordmark-${tone}.svg`, wordmarkSvg(isDark ? "#FFFFFF" : "#0F0F0F"))
+      })
+
+      document.getElementById("hero-copy").addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark"
+        copyText(wordmarkSvg(isDark ? "#FFFFFF" : "#0F0F0F"), "wordmark SVG")
+      })
+
+      // Lockups
+      const lockups = [
+        {
+          title: "Full Wordmark",
+          meta: "387 × 89 · 4.35:1",
+          desc: "Primary signature for headers, desktop navigation, auth screens, docs, and press.",
+          bg: "#000000",
+          preview: wordmarkSvg("#FFFFFF", 42),
+          file: "snort-wordmark-white.svg",
+          svg: wordmarkSvg("#FFFFFF"),
+        },
+        {
+          title: "Standalone Snout Mark",
+          meta: "89 × 89 · 1:1",
+          desc: "Extracted from the 'O'. Built for narrow rails, mobile headers, favicons, and badges.",
+          bg: "#000000",
+          preview: markSvg("#FFFFFF", 68),
+          file: "snort-mark-white.svg",
+          svg: markSvg("#FFFFFF"),
+        },
+        {
+          title: "App Icon Tile (Dark)",
+          meta: "128 × 128 · rx 28",
+          desc: "Standard dark tile for OS app icons, PWA manifests, and social avatars.",
+          bg: "#171717",
+          preview: iconSvg("#000000", "#FFFFFF", null, 76),
+          file: "snort-icon-dark.svg",
+          svg: iconSvg("#000000", "#FFFFFF", null),
+        },
+        {
+          title: "Wordmark (Light Surface)",
+          meta: "387 × 89 · #0F0F0F",
+          desc: "High-contrast carbon ink wordmark for light themes, print, and white press decks.",
+          bg: "#FFFFFF",
+          preview: wordmarkSvg("#0F0F0F", 42),
+          file: "snort-wordmark-black.svg",
+          svg: wordmarkSvg("#0F0F0F"),
+        },
+        {
+          title: "Snout Mark (Vermilion)",
+          meta: "89 × 89 · #FF3F15",
+          desc: "Brand accent mark for campaigns, stickers, and high-emphasis dark callouts.",
+          bg: "#000000",
+          preview: markSvg("#FF3F15", 68),
+          file: "snort-mark-orange.svg",
+          svg: markSvg("#FF3F15"),
+        },
+        {
+          title: "App Icon Tile (Vermilion)",
+          meta: "128 × 128 · #FF3F15",
+          desc: "High-visibility brand icon tile for promotions, merch, and social badges.",
+          bg: "#171717",
+          preview: iconSvg("#FF3F15", "#FFFFFF", null, 76),
+          file: "snort-icon-orange.svg",
+          svg: iconSvg("#FF3F15", "#FFFFFF", null),
+        },
+      ]
+
+      const lockupGrid = document.getElementById("lockup-grid")
+      for (const item of lockups) {
+        const card = document.createElement("article")
+        card.className = "card"
+        card.innerHTML = `
+          <div class="card-preview" style="background: ${item.bg};">${item.preview}</div>
+          <div class="card-body">
+            <div class="card-title">
+              <span>${item.title}</span>
+              <span class="pill">${item.meta}</span>
+            </div>
+            <p class="card-desc">${item.desc}</p>
+            <div class="card-actions">
+              <button type="button" class="btn btn-sm" data-copy>Copy SVG</button>
+              <button type="button" class="btn btn-sm" data-download>Download</button>
+            </div>
+          </div>
+        `
+        card.querySelector("[data-copy]").addEventListener("click", () => copyText(item.svg, item.file))
+        card.querySelector("[data-download]").addEventListener("click", () => downloadSvg(item.file, item.svg))
+        lockupGrid.appendChild(card)
+      }
+
+      // Approved pairings
+      const pairings = [
+        {
+          name: "Dark Mode Primary",
+          fg: "#FFFFFF",
+          bg: "#000000",
+          contrast: "21:1 AAA",
+          desc: "Default Snort web and desktop client, dark hero banners, and presentations.",
+        },
+        {
+          name: "Light Mode Primary",
+          fg: "#0F0F0F",
+          bg: "#FFFFFF",
+          contrast: "19.1:1 AAA",
+          desc: "Light mode UI, documentation sites, press kits, and print materials.",
+        },
+        {
+          name: "Brand Accent on Dark",
+          fg: "#FF3F15",
+          bg: "#000000",
+          contrast: "5.5:1 AA",
+          desc: "High-emphasis campaigns, announcements, and dark promotional graphics.",
+        },
+        {
+          name: "White on Brand Vermilion",
+          fg: "#FFFFFF",
+          bg: "#FF3F15",
+          contrast: "3.8:1 Large",
+          desc: "App icon tiles, merch, stickers, and large display badges.",
+        },
+      ]
+
+      const pairingsGrid = document.getElementById("pairings-grid")
+      for (const p of pairings) {
+        const card = document.createElement("article")
+        card.className = "card"
+        card.innerHTML = `
+          <div class="card-preview" style="background: ${p.bg};">${wordmarkSvg(p.fg, 44)}</div>
+          <div class="card-body">
+            <div class="card-title">
+              <span>${p.name}</span>
+              <span class="pill">${p.contrast}</span>
+            </div>
+            <div class="card-meta">FG ${p.fg} · BG ${p.bg}</div>
+            <p class="card-desc">${p.desc}</p>
+          </div>
+        `
+        pairingsGrid.appendChild(card)
+      }
+
+      // Palette
+      const swatches = [
+        { name: "Snort Vermilion", token: "--primary", hex: "#FF3F15" },
+        { name: "Pure White", token: "--font-color (dark)", hex: "#FFFFFF" },
+        { name: "Carbon Ink", token: "--font-color (light)", hex: "#0F0F0F" },
+        { name: "True Black", token: "--bg-color (dark)", hex: "#000000" },
+        { name: "Obsidian", token: "--nearly-bg-color", hex: "#090909" },
+        { name: "Neutral 900", token: "--color-layer-1", hex: "#171717" },
+        { name: "Accent Violet", token: "--highlight (dark)", hex: "#AC88FF" },
+        { name: "Muted Slate", token: "--font-secondary-color", hex: "#A7A7A7" },
+      ]
+
+      const paletteGrid = document.getElementById("palette-grid")
+      for (const s of swatches) {
+        const card = document.createElement("article")
+        card.className = "card"
+        card.innerHTML = `
+          <div class="swatch-chip" style="background: ${s.hex};"></div>
+          <div class="card-body">
+            <div class="card-title">
+              <span>${s.name}</span>
+              <span class="card-meta">${s.hex}</span>
+            </div>
+            <div class="card-meta">${s.token}</div>
+          </div>
+        `
+        card.querySelector(".swatch-chip").addEventListener("click", () => copyText(s.hex, s.hex))
+        paletteGrid.appendChild(card)
+      }
+
+      // Scale samples
+      const scaleRow = document.getElementById("scale-row")
+      const scales = [
+        { label: "Hero · 48px", html: wordmarkSvg("currentColor", 48) },
+        { label: "Sidebar · 28px", html: wordmarkSvg("currentColor", 28) },
+        { label: "Wordmark Min · 20px", html: wordmarkSvg("currentColor", 20) },
+        { label: "Header Mark · 32px", html: markSvg("currentColor", 32) },
+        { label: "Mark Min · 16px", html: markSvg("currentColor", 16) },
+      ]
+      for (const item of scales) {
+        const el = document.createElement("div")
+        el.className = "scale-item"
+        el.innerHTML = `${item.html}<span class="scale-label">${item.label}</span>`
+        scaleRow.appendChild(el)
+      }
+
+      // Interactive size slider
+      const slider = document.getElementById("size-slider")
+      const sliderStage = document.getElementById("slider-stage")
+      const sizeReadout = document.getElementById("size-readout")
+      function updateSlider() {
+        const h = Number(slider.value)
+        const w = Math.round((h * 387) / 89)
+        const useMark = h < 20
+        sizeReadout.textContent = useMark
+          ? `${h}px × ${h}px — Below 20px wordmark minimum: switch to Snout Mark`
+          : `${w}px × ${h}px — Wordmark approved (clear space: ${Math.round(h * 0.25)}px)`
+        sliderStage.innerHTML = useMark ? markSvg("currentColor", h) : wordmarkSvg("currentColor", h)
+      }
+      slider.addEventListener("input", updateSlider)
+      updateSlider()
+
+      // Do's and Don'ts
+      const rules = [
+        {
+          ok: true,
+          label: "Keep canonical aspect ratio and high contrast.",
+          style: "",
+          html: wordmarkSvg("#FFFFFF", 34),
+        },
+        {
+          ok: false,
+          label: "Do not stretch or squash proportions.",
+          style: "transform: scaleX(1.45) scaleY(0.72);",
+          html: wordmarkSvg("#FFFFFF", 34),
+        },
+        {
+          ok: false,
+          label: "Do not rotate or skew the mark.",
+          style: "transform: rotate(-10deg) skewX(-12deg);",
+          html: wordmarkSvg("#FFFFFF", 34),
+        },
+        {
+          ok: false,
+          label: "Do not add drop shadows or neon glows.",
+          style: "filter: drop-shadow(0 0 10px #ac88ff) drop-shadow(4px 6px 2px #ff3f15);",
+          html: wordmarkSvg("#FFFFFF", 34),
+        },
+        {
+          ok: false,
+          label: "Do not use low-contrast color combinations.",
+          bg: "#2b2b30",
+          style: "",
+          html: wordmarkSvg("#45454d", 34),
+        },
+        {
+          ok: false,
+          label: "Do not outline or stroke the letterforms.",
+          style: "",
+          html: `<svg width="148" height="34" viewBox="0 0 387 89" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="${WORDMARK_PATH}" fill="none" stroke="#FFFFFF" stroke-width="5"/></svg>`,
+        },
+      ]
+
+      const rulesGrid = document.getElementById("rules-grid")
+      for (const r of rules) {
+        const card = document.createElement("article")
+        card.className = "rule-card"
+        card.innerHTML = `
+          <div class="rule-visual" style="${r.bg ? `background: ${r.bg};` : ""}">
+            <div style="${r.style}">${r.html}</div>
+          </div>
+          <div class="rule-caption">
+            <span class="${r.ok ? "badge-do" : "badge-dont"}">${r.ok ? "DO" : "DON'T"}</span>
+            <span>${r.label}</span>
+          </div>
+        `
+        rulesGrid.appendChild(card)
+      }
+    </script>
+  </body>
+</html>

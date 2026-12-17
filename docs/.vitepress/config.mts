@@ -22,9 +22,16 @@ export default defineConfig({
   base: '/',
   lang: 'en-US',
   themeConfig: {
+    logo: {
+      light: '/snort-wordmark-black.svg',
+      dark: '/snort-wordmark-white.svg',
+      alt: 'Snort'
+    },
+    siteTitle: false,
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Packages', link: '/packages/system' },
+      { text: 'Brand', link: '/packages/brand' },
       { text: 'GitHub', link: 'https://github.com/v0l/snort' }
     ],
 
@@ -46,6 +53,7 @@ export default defineConfig({
         text: 'Other Packages',
         collapsed: false,
         items: [
+          { text: '@snort/brand', link: '/packages/brand' },
           { text: '@snort/system-react', link: '/packages/system-react' },
           { text: '@snort/shared', link: '/packages/shared' },
           { text: '@snort/wallet', link: '/packages/wallet' },

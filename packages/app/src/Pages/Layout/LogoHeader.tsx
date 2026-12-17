@@ -1,3 +1,4 @@
+import { SnortMark, SnortWordmark } from "@snort/brand/react"
 import { unixNowMs } from "@snort/shared"
 import { Link } from "react-router-dom"
 
@@ -43,6 +44,7 @@ export function LogoHeader({ showText = false }: { showText: boolean }) {
   const currentSubscription = getCurrentSubscription(subscriptions)
 
   const appName = CONFIG.appName === "iris" && isStPatricksDay() ? "Irish" : CONFIG.appName
+  const isSnort = !CONFIG.navLogo && CONFIG.appName === "Snort"
 
   const handleLogoClick = () => {
     window.scrollTo({ top: 0, behavior: "instant" })
@@ -53,17 +55,36 @@ export function LogoHeader({ showText = false }: { showText: boolean }) {
   return (
     <Link to="/" className="logo hover:no-underline" onClick={handleLogoClick}>
       <h1 className="flex flex-row items-center md:justify-center my-0 p-0 md:mx-3 font-bold text-3xl">
-        {CONFIG.navLogo && <img src={CONFIG.navLogo} className="w-8" />}
-        {!CONFIG.navLogo && (
-          <span className="p-3 md:p-5 text-xl md:text-3xl xl:hidden w-8 h-8 rounded-lg bg-dark flex items-center justify-center">
-            {CONFIG.appName[0]}
-          </span>
-        )}
-        {showText && (
-          <div className="md:hidden xl:inline ml-2">
-            {appName}
-            {extra && <span className="ml-1">{extra}</span>}
-          </div>
+        {isSnort ? (
+          <>
+            <span className="sr-only">{appName}</span>
+            {showText ? (
+              <>
+                <SnortMark className="w-8 h-8 xl:hidden" aria-hidden="true" />
+                <span className="hidden xl:inline-flex items-center">
+                  <SnortWordmark className="h-7 w-auto" aria-hidden="true" />
+                  {extra && <span className="ml-2 text-2xl leading-none">{extra}</span>}
+                </span>
+              </>
+            ) : (
+              <SnortMark className="w-8 h-8" aria-hidden="true" />
+            )}
+          </>
+        ) : (
+          <>
+            {CONFIG.navLogo && <img src={CONFIG.navLogo} className="w-8" />}
+            {!CONFIG.navLogo && (
+              <span className="p-3 md:p-5 text-xl md:text-3xl xl:hidden w-8 h-8 rounded-lg bg-dark flex items-center justify-center">
+                {CONFIG.appName[0]}
+              </span>
+            )}
+            {showText && (
+              <div className="md:hidden xl:inline ml-2">
+                {appName}
+                {extra && <span className="ml-1">{extra}</span>}
+              </div>
+            )}
+          </>
         )}
       </h1>
       {currentSubscription && (

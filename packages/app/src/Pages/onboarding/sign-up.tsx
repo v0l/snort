@@ -1,13 +1,14 @@
+import { SnortWordmark } from "@snort/brand/react"
+import { Bech32Regex } from "@snort/shared"
+import { NotEncrypted } from "@snort/system"
+import { SnortContext } from "@snort/system-react"
+import { type FormEvent, use, useState } from "react"
+import { FormattedMessage, useIntl } from "react-intl"
+import { Link, useNavigate } from "react-router-dom"
 import AsyncButton from "@/Components/Button/AsyncButton"
 import { trackEvent } from "@/Utils"
 import { generateNewLogin, generateNewLoginKeys } from "@/Utils/Login"
-import { NotEncrypted } from "@snort/system"
-import { SnortContext } from "@snort/system-react"
-import { useState, use, type FormEvent } from "react"
-import { useIntl, FormattedMessage } from "react-intl"
-import { useNavigate, Link } from "react-router-dom"
 import type { NewUserState } from "."
-import { Bech32Regex } from "@snort/shared"
 
 export default function SignUp() {
   const { formatMessage } = useIntl()
@@ -43,7 +44,11 @@ export default function SignUp() {
 
   return (
     <div className="flex flex-col gap-6">
-      <img src={CONFIG.icon} width={48} height={48} className="rounded-lg mr-auto ml-auto" />
+      {CONFIG.appName === "Snort" ? (
+        <SnortWordmark className="h-8 w-auto mx-auto" title={CONFIG.appName} />
+      ) : (
+        <img src={CONFIG.icon} width={48} height={48} className="rounded-lg mr-auto ml-auto" alt="" />
+      )}
       <div className="flex flex-col gap-4 items-center">
         <h1>
           <FormattedMessage defaultMessage="Sign Up" />
