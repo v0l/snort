@@ -563,10 +563,7 @@ export class Connection extends EventEmitter<ConnectionTypeEvents> implements Co
         authCleanup()
         if (msg.length > 3 && msg[2] === true) {
           this.Authed = true
-          if (this.Socket?.readyState !== WebSocket.OPEN) {
-            resolve()
-            return
-          }          // Resend all active requests after successful auth
+          // Resend all active requests after successful auth
           this.#log("Auth successful, resending %d active requests", this.#activeRequests.size)
           for (const [, cmd] of this.#activeRequests) {
             this.#sendOnWire(cmd)
