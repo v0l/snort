@@ -17,7 +17,7 @@
     },
     "./assets/*": "./assets/*"
   },
-  "files": ["assets", "dist", "guide", "src", "README.md", "STYLE_GUIDE.md"],
+  "files": ["assets", "dist", "guide/index.html", "src", "README.md", "STYLE_GUIDE.md"],
   "repository": "https://git.v0l.io/Kieran/snort",
   "author": "Kieran",
   "license": "MIT",

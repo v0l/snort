@@ -143,6 +143,15 @@ describe("@snort/brand", () => {
     expect(offenders).toEqual([])
   })
 
+  test("package tarball leaves out the guide screenshots", () => {
+    const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, "../package.json"), "utf8")) as {
+      files: Array<string>
+    }
+    const screenshot = "guide/screenshots/app-desktop.png"
+    expect(pkg.files.filter(f => screenshot === f || screenshot.startsWith(`${f}/`))).toEqual([])
+    expect(pkg.files).toContain("guide/index.html")
+  })
+
   test("React components return canonical SVG elements with theme-aware currentColor and a11y props", () => {
     const wordmark = SnortWordmark({ title: "Snort", className: "h-7 w-auto" })
     expect(wordmark.type).toBe("svg")
