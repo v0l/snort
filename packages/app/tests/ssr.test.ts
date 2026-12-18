@@ -54,7 +54,7 @@ describe("ssr bundle", () => {
     const build = Bun.spawnSync(["bunx", "vite", "build", "-c", "vite.ssr.config.ts", "--logLevel", "error"], {
       cwd: appDir,
     })
-    expect(build.exitCode).toBe(0)
+    expect(build.exitCode, build.stderr.toString() + build.stdout.toString()).toBe(0)
     context = vm.createContext({ relayQuery, hostLog: () => {} })
     vm.runInContext(readFileSync(join(appDir, "build/ssr/render.js"), "utf8"), context)
   }, 120_000)
