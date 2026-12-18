@@ -20,6 +20,7 @@ import {
 import { SnortIcon, SnortLogo, SnortMark, SnortWordmark } from "../src/react.js"
 
 const assetsDir = resolve(import.meta.dirname, "../assets")
+const repoRoot = resolve(import.meta.dirname, "../../..")
 
 describe("@snort/brand", () => {
   test("wordmark SVG uses canonical geometry and evenodd fill rule", () => {
@@ -74,6 +75,24 @@ describe("@snort/brand", () => {
       const disk = readFileSync(resolve(assetsDir, filename), "utf8")
       expect(disk).toBe(content)
     }
+  })
+
+  test("app and docs SVG copies match canonical renderers", () => {
+    const copies: Record<string, string> = {
+      "packages/app/public/snort/logo.svg": renderWordmarkSvg({ tone: "white" }),
+      "packages/app/public/snort/mark.svg": renderMarkSvg({ tone: "white" }),
+      "docs/public/snort-wordmark-white.svg": renderWordmarkSvg({ tone: "white" }),
+      "docs/public/snort-wordmark-black.svg": renderWordmarkSvg({ tone: "black" }),
+    }
+    for (const [path, content] of Object.entries(copies)) {
+      expect(readFileSync(resolve(repoRoot, path), "utf8")).toBe(content)
+    }
+  })
+
+  test("visual guide embeds the canonical geometry", () => {
+    const html = readFileSync(resolve(import.meta.dirname, "../guide/index.html"), "utf8")
+    expect(html).toContain(`"${WORDMARK_PATH}"`)
+    expect(html).toContain(`"${MARK_PATH}"`)
   })
 
   test("React components return canonical SVG elements with theme-aware currentColor and a11y props", () => {
