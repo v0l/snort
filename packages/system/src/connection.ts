@@ -561,7 +561,10 @@ export class Connection extends EventEmitter<ConnectionTypeEvents> implements Co
       this.EventsCallback.set(authEvent.id, msg => {
         clearTimeout(t)
         authCleanup()
-        if (msg.length > 3 && msg[2] === true) {
+        if (!this.isOpen) {
+          this.Authed = false
+          this.#log("Auth abandoned, socket is not open")
+        } else if (msg.length > 3 && msg[2] === true) {
           this.Authed = true
           // Resend all active requests after successful auth
           this.#log("Auth successful, resending %d active requests", this.#activeRequests.size)
