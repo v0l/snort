@@ -19,7 +19,7 @@ The Snort identity consists of two primary lockups built from the same geometric
 
 - **Dimensions / Grid**: `89 × 89` (`viewBox="0 0 89 89"`, aspect ratio `1:1`)
 - **Geometry**: Extracted directly from the wordmark's `O` and optically centered on a square grid.
-- **When to use**: Compact spaces where the full wordmark would fall below minimum size — narrow navigation rails, mobile headers, favicons, avatars, badges, and square app icons.
+- **When to use**: Compact spaces where the full wordmark would fall below minimum size: narrow navigation rails, mobile headers, favicons, avatars, badges, and square app icons.
 
 ### App Icon Tiles
 
@@ -96,7 +96,7 @@ To keep the two nostril cutouts crisp and legible without closing up at small pi
 In the Snort web and desktop client:
 
 - **Wide desktop sidebar (`≥ 1280px` / `xl`)**: Display the **Full Wordmark** (`28px` height, `tone="current"`).
-- **Compact rail (`768px–1279px` / narrow Deck rail)**: Switch to the **Standalone Snout Mark** (`32px × 32px`, `tone="current"`).
+- **Compact rail (`768px-1279px` / narrow Deck rail)**: Switch to the **Standalone Snout Mark** (`32px × 32px`, `tone="current"`).
 - **Mobile top header (`< 768px`)**: Display the **Standalone Snout Mark** (`32px × 32px`, `tone="current"`).
 - **Onboarding (Sign In / Sign Up cards)**: Display the centered **Full Wordmark** (`32px` height, `tone="current"`).
 

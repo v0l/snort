@@ -124,6 +124,25 @@ describe("@snort/brand", () => {
     }
   })
 
+  test("brand docs and UI strings contain no em or en dashes", () => {
+    const files = [
+      "packages/brand/README.md",
+      "packages/brand/STYLE_GUIDE.md",
+      "packages/brand/guide/index.html",
+      "packages/brand/src/tokens.ts",
+      "packages/brand/src/react.tsx",
+      "packages/brand/src/svg.ts",
+      "packages/brand/src/geometry.ts",
+      "docs/packages/brand.md",
+    ]
+    const offenders = files.flatMap(file =>
+      readFileSync(resolve(repoRoot, file), "utf8")
+        .split("\n")
+        .flatMap((line, i) => (/[\u2013\u2014]/.test(line) ? [`${file}:${i + 1}`] : [])),
+    )
+    expect(offenders).toEqual([])
+  })
+
   test("React components return canonical SVG elements with theme-aware currentColor and a11y props", () => {
     const wordmark = SnortWordmark({ title: "Snort", className: "h-7 w-auto" })
     expect(wordmark.type).toBe("svg")

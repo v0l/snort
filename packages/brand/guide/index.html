@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Snort — Logo Style Guide</title>
+    <title>Snort: Logo Style Guide</title>
     <style>
       :root {
         --bg: #000000;
@@ -578,7 +578,7 @@
       <section id="sizing">
         <h2>Clear Space &amp; Minimum Size</h2>
         <p class="section-sub">
-          Clear space is anchored to <code>1x</code> — the height of one snout nostril (<code>22</code> units on the
+          Clear space is anchored to <code>1x</code>, the height of one snout nostril (<code>22</code> units on the
           <code>89</code>-unit grid, or <strong>25% of logo height</strong>). Never render the wordmark below
           <strong>20px</strong> tall or the snout mark below <strong>16px</strong>.
         </p>
@@ -874,8 +874,8 @@
         const w = Math.round((h * 387) / 89)
         const useMark = h < 20
         sizeReadout.textContent = useMark
-          ? `${h}px × ${h}px — Below 20px wordmark minimum: switch to Snout Mark`
-          : `${w}px × ${h}px — Wordmark approved (clear space: ${Math.round(h * 0.25)}px)`
+          ? `${h}px × ${h}px. Below 20px wordmark minimum: switch to Snout Mark`
+          : `${w}px × ${h}px. Wordmark approved (clear space: ${Math.round(h * 0.25)}px)`
         sliderStage.innerHTML = useMark ? markSvg("currentColor", h) : wordmarkSvg("currentColor", h)
       }
       slider.addEventListener("input", updateSlider)

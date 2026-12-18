@@ -8,7 +8,7 @@ export type IconTheme = "dark" | "light" | "orange"
 export type LogoVariant = "wordmark" | "mark"
 
 export const BRAND_COLORS = {
-  /** Primary brand accent — Snort Vermilion */
+  /** Primary brand accent: Snort Vermilion */
   primary: "#FF3F15",
   /** Pure white wordmark/ink for dark surfaces */
   white: "#FFFFFF",
