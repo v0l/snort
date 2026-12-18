@@ -1,7 +1,7 @@
 {
   "site_name": "Snort",
   "description": "Snort is a feature-packed, decentralized social media client built on Nostr protocol. Fast, censorship-resistant, and open source.",
-  "default_image": "/nostrich_512.png",
+  "default_image": "/snort-icon-512.png",
   "public_url": "https://snort.social",
   "relays": [
     "wss://relay.snort.social",

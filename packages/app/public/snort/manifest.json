@@ -5,12 +5,12 @@
   "id": "/",
   "icons": [
     {
-      "src": "nostrich_256.png",
+      "src": "snort-icon-256.png",
       "type": "image/png",
       "sizes": "256x256"
     },
     {
-      "src": "nostrich_512.png",
+      "src": "snort-icon-512.png",
       "type": "image/png",
       "sizes": "512x512"
     }

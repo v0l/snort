@@ -7,9 +7,9 @@ match: ".*snort-.*\\.apk$"
 # App metadata (from nap.yaml)
 name: Snort
 description: Nostr social client
-icon: https://snort.social/nostrich_256.png
+icon: https://snort.social/snort-icon-256.png
 images:
-  - https://snort.social/nostrich_512.png
+  - https://snort.social/snort-icon-512.png
 
 # License
 license: MIT

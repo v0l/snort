@@ -4,7 +4,7 @@
   "appTitle": "Snort - Nostr",
   "hostname": "snort.social",
   "nip05Domain": "snort.social",
-  "icon": "/nostrich_512.png",
+  "icon": "/snort-icon-512.png",
   "navLogo": null,
   "publicDir": "public/snort",
   "httpCache": "",
