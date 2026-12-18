@@ -22,6 +22,18 @@ import { SnortIcon, SnortLogo, SnortMark, SnortWordmark } from "../src/react.js"
 const assetsDir = resolve(import.meta.dirname, "../assets")
 const repoRoot = resolve(import.meta.dirname, "../../..")
 
+function relativeLuminance(hex: string) {
+  const [r, g, b] = [1, 3, 5]
+    .map(i => Number.parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+function wcagContrast(a: string, b: string) {
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x)
+  return Math.round(((hi + 0.05) / (lo + 0.05)) * 10) / 10
+}
+
 describe("@snort/brand", () => {
   test("wordmark SVG uses canonical geometry and evenodd fill rule", () => {
     const svg = renderWordmarkSvg({ tone: "white" })
@@ -93,6 +105,23 @@ describe("@snort/brand", () => {
     const html = readFileSync(resolve(import.meta.dirname, "../guide/index.html"), "utf8")
     expect(html).toContain(`"${WORDMARK_PATH}"`)
     expect(html).toContain(`"${MARK_PATH}"`)
+  })
+
+  test("pairing contrast ratios match WCAG for their colours", () => {
+    const quoted = APPROVED_PAIRINGS.map(p => ({ name: p.name, ratio: p.contrastRatio }))
+    const measured = APPROVED_PAIRINGS.map(p => ({ name: p.name, ratio: wcagContrast(p.foreground, p.background) }))
+    expect(quoted).toEqual(measured)
+  })
+
+  test("style guides quote the token contrast ratios", () => {
+    const docs = ["../STYLE_GUIDE.md", "../guide/index.html"].map(p =>
+      readFileSync(resolve(import.meta.dirname, p), "utf8"),
+    )
+    for (const doc of docs) {
+      for (const pairing of APPROVED_PAIRINGS) {
+        expect(doc).toContain(`${pairing.contrastRatio}:1`)
+      }
+    }
   })
 
   test("React components return canonical SVG elements with theme-aware currentColor and a11y props", () => {

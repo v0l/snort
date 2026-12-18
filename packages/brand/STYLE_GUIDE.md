@@ -51,9 +51,9 @@ The Snort identity consists of two primary lockups built from the same geometric
 | Pairing | Logo Fill | Background | Contrast | Recommended Use |
 | --- | --- | --- | --- | --- |
 | **Dark Mode Primary** | `#FFFFFF` | `#000000` / `#090909` / `#171717` | `21:1` | Default app UI, dark headers, slides |
-| **Light Mode Primary** | `#0F0F0F` | `#FFFFFF` / `#F9F9F9` | `19.1:1` | Light mode UI, docs, print, press |
-| **Brand Accent on Dark** | `#FF3F15` | `#000000` / `#090909` | `5.5:1` | Brand callouts, dark promotional graphics |
-| **White on Brand Vermilion** | `#FFFFFF` | `#FF3F15` | `3.8:1` | App icon tiles, stickers, large display lockups |
+| **Light Mode Primary** | `#0F0F0F` | `#FFFFFF` / `#F9F9F9` | `19.2:1` | Light mode UI, docs, print, press |
+| **Brand Accent on Dark** | `#FF3F15` | `#000000` / `#090909` | `6:1` | Brand callouts, dark promotional graphics |
+| **White on Brand Vermilion** | `#FFFFFF` | `#FF3F15` | `3.5:1` | App icon tiles, stickers, large display lockups |
 
 > **UI Recommendation**: Inside web and app code, use the `currentColor` variant (`tone="current"` in `@snort/brand/react` or `assets/snort-wordmark-current.svg`) so the logo inherits `--font-color` (`#FFFFFF` in dark mode, `#0F0F0F` in light mode) automatically.
 

@@ -117,7 +117,7 @@ export const APPROVED_PAIRINGS: ReadonlyArray<LogoPairing> = [
     tone: "black",
     foreground: BRAND_COLORS.black,
     background: BRAND_COLORS.lightBg,
-    contrastRatio: 19.1,
+    contrastRatio: 19.2,
     usage: "Light mode UI, documentation, print collateral, white press backgrounds.",
   },
   {
@@ -125,7 +125,7 @@ export const APPROVED_PAIRINGS: ReadonlyArray<LogoPairing> = [
     tone: "orange",
     foreground: BRAND_COLORS.primary,
     background: BRAND_COLORS.darkBg,
-    contrastRatio: 5.5,
+    contrastRatio: 6,
     usage: "High-emphasis campaigns, brand callouts, and dark promotional graphics.",
   },
   {
@@ -133,7 +133,7 @@ export const APPROVED_PAIRINGS: ReadonlyArray<LogoPairing> = [
     tone: "white",
     foreground: BRAND_COLORS.white,
     background: BRAND_COLORS.primary,
-    contrastRatio: 3.8,
+    contrastRatio: 3.5,
     usage: "App icon tiles, merch, stickers, and large display badges (large graphic elements only).",
   },
 ] as const
