@@ -53,7 +53,9 @@ describe("Connection AUTH on a closing socket", () => {
     expect(reply).toBeDefined()
 
     conn.Socket?.close()
+    Object.defineProperty(conn.Socket, "readyState", { value: WebSocket.CLOSING, configurable: true })
     expect(conn.Socket?.readyState).toBe(WebSocket.CLOSING)
+    expect(conn.isOpen).toBe(false)
     const before = seen.length
 
     expect(() => reply!(["OK", authEvent.id, true, ""])).not.toThrow()
