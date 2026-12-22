@@ -25,6 +25,8 @@ export class Connection extends EventEmitter<ConnectionTypeEvents> implements Co
   #ephemeralCheck?: ReturnType<typeof setInterval>
   #activity: number = unixNowMs()
   #expectAuth = false
+  #authEpoch = 0
+  #sentEvents = new Map<string, { event: NostrEvent; epoch: number; resent: boolean; parked: boolean }>()
   #ephemeral: boolean
   #closing = false
   #downCount = 0
@@ -271,6 +273,10 @@ export class Connection extends EventEmitter<ConnectionTypeEvents> implements Co
           // feedback to broadcast call
           this.#log(`OK: %O`, msg)
           const id = msg[1] as string
+          if (this.#retryRefusedEvent(id, msg)) {
+            break
+          }
+          this.#sentEvents.delete(id)
           const cb = this.EventsCallback.get(id)
           if (cb) {
             this.EventsCallback.delete(id)
@@ -338,9 +344,52 @@ export class Connection extends EventEmitter<ConnectionTypeEvents> implements Co
     if (!this.settings.write) {
       return
     }
-    this.#send(["EVENT", e])
+    this.#sendTrackedEvent(e)
     // todo: stats events send
     this.emit("change")
+  }
+
+  #sendTrackedEvent(e: NostrEvent) {
+    this.#sentEvents.set(e.id, { event: e, epoch: this.#authEpoch, resent: false, parked: false })
+    this.#send(["EVENT", e])
+  }
+
+  #canAuthenticate() {
+    return this.#expectAuth || this.listenerCount("auth") > 0 || this.AwaitingAuth.size > 0
+  }
+
+  #retryRefusedEvent(id: string, msg: Array<string | boolean | NostrEvent>) {
+    const entry = this.#sentEvents.get(id)
+    if (!entry || msg[2] !== false || !String(msg[3] ?? "").startsWith("auth-required")) {
+      return false
+    }
+    if (entry.resent && entry.epoch === this.#authEpoch) {
+      return false
+    }
+    if (entry.epoch < this.#authEpoch) {
+      entry.epoch = this.#authEpoch
+      entry.resent = true
+      this.#log("Resending %s after auth-required refusal", id)
+      this.#sendOnWire(["EVENT", entry.event])
+      return true
+    }
+    if (!this.#canAuthenticate()) {
+      return false
+    }
+    entry.parked = true
+    return true
+  }
+
+  #resendParkedEvents() {
+    for (const entry of this.#sentEvents.values()) {
+      if (entry.parked) {
+        entry.parked = false
+        entry.resent = true
+        entry.epoch = this.#authEpoch
+        this.#log("Auth successful, resending refused event %s", entry.event.id)
+        this.#sendOnWire(["EVENT", entry.event])
+      }
+    }
   }
 
   /**
@@ -365,6 +414,7 @@ export class Connection extends EventEmitter<ConnectionTypeEvents> implements Co
       }
       const t = setTimeout(() => {
         this.EventsCallback.delete(e.id)
+        this.#sentEvents.delete(e.id)
         resolve({
           ok: false,
           id: e.id,
@@ -386,7 +436,7 @@ export class Connection extends EventEmitter<ConnectionTypeEvents> implements Co
         })
       })
 
-      this.#send(["EVENT", e])
+      this.#sendTrackedEvent(e)
       // todo: stats events send
       this.emit("change")
     })
@@ -471,6 +521,7 @@ export class Connection extends EventEmitter<ConnectionTypeEvents> implements Co
     // reset connection Id on disconnect, for query-tracking
     this.id = crypto.randomUUID()
     this.#expectAuth = false
+    this.#sentEvents.clear()
     this.#log("Reset active=%O, raw=%O", [...this.#activeRequests.keys()], [...this.PendingRaw])
     for (const [id] of this.#activeRequests) {
       this.emit("closed", id, "connection closed")
@@ -566,6 +617,8 @@ export class Connection extends EventEmitter<ConnectionTypeEvents> implements Co
           this.#log("Auth abandoned, socket is not open")
         } else if (msg.length > 3 && msg[2] === true) {
           this.Authed = true
+          this.#authEpoch++
+          this.#resendParkedEvents()
           // Resend all active requests after successful auth
           this.#log("Auth successful, resending %d active requests", this.#activeRequests.size)
           for (const [, cmd] of this.#activeRequests) {
