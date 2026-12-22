@@ -4,7 +4,8 @@ import { sha256 } from "@noble/hashes/sha2.js"
 import { Hll, hllOffset, mergeCounts, mergeHll } from "../src/impl/nip45"
 
 const hex32 = (f: (i: number) => number) => bytesToHex(Uint8Array.from({ length: 32 }, (_, i) => f(i)))
-const randomKey = () => bytesToHex(crypto.getRandomValues(new Uint8Array(32)))
+let keyCounter = 0
+const randomKey = () => bytesToHex(sha256(new TextEncoder().encode(`nip45-hll-key-${keyCounter++}`)))
 
 describe("NIP-45 HLL", () => {
   test("offset from event id uses char 32 plus 8", () => {
