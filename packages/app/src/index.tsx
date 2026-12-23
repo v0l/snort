@@ -6,7 +6,6 @@ import { EventBuilder } from "@snort/system"
 import { SnortContext } from "@snort/system-react"
 import { StrictMode } from "react"
 import * as ReactDOM from "react-dom/client"
-import { HelmetProvider } from "react-helmet-async"
 import { createBrowserRouter, RouterProvider } from "react-router-dom"
 
 import { initRelayWorker, ProfilesCache, preload, Relay } from "@/Cache"
@@ -89,16 +88,14 @@ const router = createBrowserRouter(routes)
 const rootElement = unwrap(document.getElementById("root"))
 const tree = (
   <StrictMode>
-    <HelmetProvider>
-      <IntlProvider>
-        <SnortContext.Provider value={System}>
-          <SpotlightContextWrapper>
-            <RouterProvider router={router} />
-          </SpotlightContextWrapper>
-        </SnortContext.Provider>
-      </IntlProvider>
-      <HydrationDone />
-    </HelmetProvider>
+    <IntlProvider>
+      <SnortContext.Provider value={System}>
+        <SpotlightContextWrapper>
+          <RouterProvider router={router} />
+        </SpotlightContextWrapper>
+      </SnortContext.Provider>
+    </IntlProvider>
+    <HydrationDone />
   </StrictMode>
 )
 

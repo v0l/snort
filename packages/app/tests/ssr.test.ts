@@ -2,6 +2,8 @@ import { beforeAll, describe, expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import vm from "node:vm"
+import { hexToBech32, NostrPrefix } from "@snort/shared"
+import { NostrLink } from "@snort/system"
 
 const appDir = join(import.meta.dir, "..")
 const pubkey = "84dee6e676e5bb67b4ad4e042cf70cbd8681155db535942fcc6a0533858a7240"
@@ -26,7 +28,24 @@ const note = {
   sig: "d".repeat(128),
 }
 
+const article = {
+  id: "e".repeat(64),
+  pubkey,
+  created_at: 1_762_129_500,
+  kind: 30023,
+  tags: [
+    ["d", "hello"],
+    ["title", "An article"],
+    ["summary", "What it is about"],
+    ["image", "https://example.com/cover.png"],
+    ["published_at", "1700000000"],
+  ],
+  content: "# Body",
+  sig: "f".repeat(128),
+}
+
 interface Filter {
+  "#d"?: Array<string>
   ids?: Array<string>
   authors?: Array<string>
   kinds?: Array<number>
@@ -34,11 +53,12 @@ interface Filter {
 
 function relayQuery(filtersJson: string) {
   const filters = JSON.parse(filtersJson) as Array<Filter>
-  const matches = (ev: typeof note, f: Filter) =>
+  const matches = (ev: Omit<typeof note, "tags"> & { tags: Array<Array<string>> }, f: Filter) =>
     (!f.ids || f.ids.includes(ev.id)) &&
     (!f.authors || f.authors.includes(ev.pubkey)) &&
-    (!f.kinds || f.kinds.includes(ev.kind))
-  return JSON.stringify([profile, note].filter(ev => filters.some(f => matches(ev, f))))
+    (!f.kinds || f.kinds.includes(ev.kind)) &&
+    (!f["#d"] || ev.tags.some(t => t[0] === "d" && f["#d"]?.includes(t[1])))
+  return JSON.stringify([profile, note, article].filter(ev => filters.some(f => matches(ev, f))))
 }
 
 let context: vm.Context
@@ -46,7 +66,12 @@ let context: vm.Context
 async function render(url: string) {
   const input = JSON.stringify({ url, now: 1_762_130_000, origin: "https://snort.social" })
   const out = await vm.runInContext(`ssrRender(${JSON.stringify(input)})`, context)
-  return JSON.parse(out) as { html: string; status: number; data: { queries: Record<string, Array<unknown>> } }
+  return JSON.parse(out) as {
+    html: string
+    status: number
+    head: Record<string, unknown>
+    data: { queries: Record<string, Array<unknown>> }
+  }
 }
 
 describe("ssr bundle", () => {
@@ -64,6 +89,60 @@ describe("ssr bundle", () => {
     expect(out.status).toBe(200)
     expect(out.html).toContain("Edward Snowden")
     expect(out.html).toContain("a note rendered on the server")
+  })
+
+  const npub = hexToBech32("npub", pubkey)
+  const nevent = new NostrLink(NostrPrefix.Event, noteId, 1, pubkey).encode()
+
+  test.each([`/${npub}`, `/p/${npub}`, `/p/${pubkey}`, `/${npub}?tab=notes`])(
+    "%s declares the profile as its own canonical page",
+    async url => {
+      const { head } = await render(url)
+      expect(head).toMatchObject({
+        path: `/${npub}`,
+        type: "profile",
+        title: "Edward Snowden",
+        description: "I used to work for the government.",
+      })
+    },
+  )
+
+  test.each([`/e/${nevent}`, `/${nevent}`, `/e/${hexToBech32("note", noteId)}`])(
+    "%s declares the thread as its own canonical page",
+    async url => {
+      const { head, html } = await render(url)
+      expect(html).toContain("a note rendered on the server")
+      expect(html).not.toContain("<title>Snort")
+      expect(head).toMatchObject({
+        path: `/${nevent}`,
+        type: "article",
+        title: "Edward Snowden: a note rendered on the server",
+        description: "a note rendered on the server",
+        published: "2025-11-03T00:16:40.000Z",
+      })
+    },
+  )
+
+  test("an article declares its own canonical page", async () => {
+    const naddr = new NostrLink(NostrPrefix.Address, "hello", 30023, pubkey).encode()
+    const { head } = await render(`/${naddr}`)
+    expect(head).toMatchObject({
+      path: `/${naddr}`,
+      type: "article",
+      title: "Edward Snowden: An article",
+      description: "What it is about",
+      image: "https://example.com/cover.png",
+      published: "2023-11-14T22:13:20.000Z",
+    })
+  })
+
+  test.each(["/", "/about", "/t/nostr", "/help"])("%s is its own canonical page", async url => {
+    const { head } = await render(url)
+    expect(head.path).toBe(url)
+  })
+
+  test("a missing page declares no canonical", async () => {
+    expect((await render("/nope/not-a-page")).head).toEqual({})
   })
 
   test("embeds the query results the page used", async () => {

@@ -1,7 +1,6 @@
 import { TraceTimelineOverlay } from "@snort/system-react"
 import "@snort/system-react/dist/TraceTimeline/TraceTimeline.css"
 import { useCallback, useEffect } from "react"
-import { Helmet } from "react-helmet-async"
 import { useLocation } from "react-router-dom"
 
 import CloseButton from "@/Components/Button/CloseButton"
@@ -57,6 +56,11 @@ export default function Index() {
   const shouldHideFooter = feedPath.startsWith("/messages/")
   const shouldHideHeader = hideHeaderPaths.some(path => feedPath.startsWith(path))
 
+  const { key: locationKey } = useLocation()
+  useEffect(() => {
+    if (locationKey !== "default") document.title = CONFIG.appTitle
+  }, [locationKey])
+
   const handleKeyboardShortcut = useCallback((event: Event) => {
     if (event.target && !isFormElement(event.target as HTMLElement)) {
       event.preventDefault()
@@ -87,9 +91,6 @@ export default function Index() {
 
   return (
     <ErrorBoundary>
-      <Helmet>
-        <title>{CONFIG.appTitle}</title>
-      </Helmet>
       <ScrollToTop paneOpen={!!panes.entry} />
       <PaneContext value={panes}>
         <div className="flex justify-center" onClickCapture={e => recordPaneSource(e.target)}>

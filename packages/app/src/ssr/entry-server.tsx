@@ -2,7 +2,6 @@ import { setServerLocation } from "./globals"
 
 import { SnortContext } from "@snort/system-react"
 import { renderToString } from "react-dom/server"
-import { HelmetProvider, type HelmetServerState } from "react-helmet-async"
 import { type MessageFormatElement, IntlProvider as ReactIntlProvider } from "react-intl"
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from "react-router-dom"
 
@@ -10,6 +9,7 @@ import { SpotlightContextWrapper } from "@/Components/Spotlight/context"
 import { makeRoutes } from "@/routes"
 import enMessages from "@/translations/en.json"
 
+import { pageHead } from "./head"
 import { setStatus, takeStatus } from "./state"
 import { ServerSystem } from "./system"
 
@@ -37,22 +37,20 @@ async function render(input: RenderInput) {
   }
   setStatus(context.statusCode)
   const router = createStaticRouter(handler.dataRoutes, context)
-  const helmetContext: { helmet?: HelmetServerState | null } = {}
   const html = renderToString(
-    <HelmetProvider context={helmetContext}>
-      <ReactIntlProvider locale="en" defaultLocale="en" messages={messages}>
-        <SnortContext.Provider value={system as never}>
-          <SpotlightContextWrapper>
-            <StaticRouterProvider router={router} context={context} hydrate={false} />
-          </SpotlightContextWrapper>
-        </SnortContext.Provider>
-      </ReactIntlProvider>
-    </HelmetProvider>,
+    <ReactIntlProvider locale="en" defaultLocale="en" messages={messages}>
+      <SnortContext.Provider value={system as never}>
+        <SpotlightContextWrapper>
+          <StaticRouterProvider router={router} context={context} hydrate={false} />
+        </SpotlightContextWrapper>
+      </SnortContext.Provider>
+    </ReactIntlProvider>,
   )
+  const status = takeStatus()
   return {
     html,
-    status: takeStatus(),
-    head: {},
+    status,
+    head: status < 400 ? await pageHead(system, new URL(request.url).pathname) : {},
     data: { now: input.now, origin: input.origin, ...system.data() },
   }
 }
