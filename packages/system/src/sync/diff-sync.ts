@@ -128,9 +128,9 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
 
     const isNew = this.#sync.value === undefined
     const next = this.#nextEvent(content)
-    let nextDecryptedContent: string | undefined
-    // content is populated as tags, encrypt it
-    if (next.content.length > 0 && !content) {
+    let nextDecryptedContent = content ? undefined : this.#decryptedContent
+    // without encrypted changes the content is still the previous ciphertext
+    if (this.#changesEncrypted.length > 0) {
       nextDecryptedContent = next.content
       next.content = await signer.nip44Encrypt(next.content, await signer.getPubKey())
     }
