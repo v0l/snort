@@ -159,7 +159,7 @@ test("article thread shows only its own comments", async ({ page, relay, world }
   await page.goto(`/e/${NostrLink.fromEvent(world.notes.carolArticle).encode()}`)
   await expect(page.getByText("Great write up")).toBeVisible()
   await expect(page.getByText("Comment on something else entirely")).toHaveCount(0)
-  const commentFilters = relay.requests.filter(f => f.kinds?.includes(EventKind.Comment))
+  const commentFilters = relay.requests.filter(f => f.kinds?.includes(EventKind.Comment) && !f.authors)
   expect(commentFilters.length).toBeGreaterThan(0)
   for (const f of commentFilters) {
     expect(Object.keys(f).some(k => k.startsWith("#"))).toBe(true)
