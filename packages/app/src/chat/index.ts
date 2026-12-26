@@ -1,6 +1,5 @@
-import { encodeTLVEntries, type ExternalStore, type TLVEntry, TLVEntryType, unixNow, unwrap } from "@snort/shared"
+import { encodeTLVEntries, type ExternalStore, type TLVEntry, TLVEntryType, unixNow } from "@snort/shared"
 import {
-  EventKind,
   type EventPublisher,
   type NostrEvent,
   type RequestBuilder,
@@ -15,7 +14,6 @@ import useEventPublisher from "@/Hooks/useEventPublisher"
 import useLogin from "@/Hooks/useLogin"
 import useModeration from "@/Hooks/useModeration"
 import { GiftsCache } from "@/Cache"
-import { findTag } from "@/Utils"
 import type { LoginSession } from "@/Utils/Login"
 
 import { Nip17Chats, Nip17ChatSystem } from "./nip17"
@@ -59,28 +57,6 @@ export interface ChatSystem {
   subscription(session: LoginSession): RequestBuilder
   listChats(pk: string, evs: Array<TaggedNostrEvent>): Array<Chat>
   processEvents(pub: EventPublisher, evs: Array<TaggedNostrEvent>): Promise<void>
-}
-
-export function chatTo(e: NostrEvent) {
-  if (e.kind === EventKind.DirectMessage) {
-    return unwrap(findTag(e, "p"))
-  } else if (e.kind === EventKind.SimpleChatMessage) {
-    const gt = unwrap(e.tags.find(a => a[0] === "g"))
-    return `${gt[2]}${gt[1]}`
-  }
-  throw new Error("Not a chat message")
-}
-
-export function inChatWith(e: NostrEvent, myPk: string) {
-  if (e.pubkey === myPk) {
-    return chatTo(e)
-  } else {
-    return e.pubkey
-  }
-}
-
-export function selfChat(e: NostrEvent, myPk: string) {
-  return chatTo(e) === myPk && e.pubkey === myPk
 }
 
 export function lastReadInChat(id: string) {

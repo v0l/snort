@@ -1,4 +1,5 @@
-import { sha256 } from "@snort/shared"
+import { bech32 } from "@scure/base"
+import { encodeTLVEntries, sha256 } from "@snort/shared"
 import { EventBuilder, EventKind, PrivateKeySigner } from "@snort/system"
 
 import { expect, test } from "./support/test"
@@ -23,6 +24,28 @@ test.describe("messages page", () => {
     await expect(page.getByText(bob.displayName).first()).toBeVisible()
     await expect(page.getByText("Something went wrong.")).toHaveCount(0)
   })
+
+  for (const id of ["garbage", "nchat17garbage"]) {
+    test(`a bad chat link /messages/${id} shows nothing found`, async ({ page, login }) => {
+      await login()
+      await page.goto(`/messages/${id}`)
+      await expect(page.getByText("Nothing found :/")).toBeVisible()
+      await expect(page.getByText("Something went wrong.")).toHaveCount(0)
+    })
+  }
+
+  const incomplete = {
+    "no participants": encodeTLVEntries("nchat17"),
+    "a short key": bech32.encode("nchat17", bech32.toWords(new Uint8Array([2, 2, 1, 1]))),
+  }
+  for (const [name, id] of Object.entries(incomplete)) {
+    test(`a chat link with ${name} does not break the page`, async ({ page, login }) => {
+      await login()
+      await page.goto(`/messages/${id}`)
+      await expect(page.getByText(bob.displayName).first()).toBeVisible()
+      await expect(page.getByText("Something went wrong.")).toHaveCount(0)
+    })
+  }
 
   test("a malformed gift wrap from a stranger does not break the page", async ({ page, relay, login }) => {
     const rumor = dave.publisher.createUnsigned(EventKind.ChatRumor, "hi", eb => eb.tag(["p", alice.pubkey]))
