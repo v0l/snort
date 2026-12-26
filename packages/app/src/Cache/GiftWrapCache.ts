@@ -1,3 +1,4 @@
+import { isHex } from "@snort/shared"
 import { EventKind, type EventPublisher, type NostrEvent, type TaggedNostrEvent } from "@snort/system"
 import type { CacheRelay } from "@snort/system"
 
@@ -33,6 +34,23 @@ const NIP44_MIN_PAYLOAD_LEN = 132
 
 function isValidNip44Content(content: string): boolean {
   return content.length >= NIP44_MIN_PAYLOAD_LEN
+}
+
+function isPubkey(v: unknown) {
+  return typeof v === "string" && v.length === 64 && isHex(v)
+}
+
+function isValidSeal(ev: NostrEvent) {
+  return isPubkey(ev.pubkey) && Number.isSafeInteger(ev.created_at) && typeof ev.content === "string"
+}
+
+function isValidRumor(ev: NostrEvent) {
+  return (
+    typeof ev.content === "string" &&
+    Number.isSafeInteger(ev.created_at) &&
+    Array.isArray(ev.tags) &&
+    ev.tags.every(t => Array.isArray(t) && t.every(v => typeof v === "string") && (t[0] !== "p" || isPubkey(t[1])))
+  )
 }
 
 export class GiftWrapCache extends RefreshFeedCache<UnwrappedGift> {
@@ -73,11 +91,13 @@ export class GiftWrapCache extends RefreshFeedCache<UnwrappedGift> {
       await Promise.all(
         valid.map(async v => {
           try {
+            const inner = await pub.unwrapGift(v)
+            if (!inner) throw new Error("Empty gift wrap")
             return {
               id: v.id,
               to: findTag(v, "p"),
               created_at: v.created_at,
-              inner: await pub.unwrapGift(v),
+              inner,
               raw: v,
             } as UnwrappedGift & { raw: TaggedNostrEvent }
           } catch (e) {
@@ -94,11 +114,12 @@ export class GiftWrapCache extends RefreshFeedCache<UnwrappedGift> {
       const u = unwrapped[i]
       if (u.inner.kind === EventKind.SealedRumor) {
         try {
-          if (!isValidNip44Content(u.inner.content)) {
+          if (!isValidSeal(u.inner) || !isValidNip44Content(u.inner.content)) {
             failed.add(i)
             continue
           }
           const unsealed = await pub.unsealRumor(u.inner)
+          if (!isValidRumor(unsealed)) throw new Error("Malformed rumor")
           u.tags = unsealed.tags
           u.rumorCreatedAt = unsealed.created_at
         } catch (e) {
