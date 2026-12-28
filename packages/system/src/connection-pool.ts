@@ -276,21 +276,25 @@ export class DefaultConnectionPool<T extends ConnectionType = Connection>
    */
   async broadcast(ev: NostrEvent, cb?: (rsp: OkResponse) => void) {
     const writeRelays = [...this.#sockets.values()].filter(a => !a.ephemeral && a.settings.write)
-    const replyRelays = (await this.#system.requestRouter?.forReply(ev)) ?? []
+    const writes = writeRelays.map(async s => {
+      try {
+        const rsp = await s.publish(ev)
+        cb?.(rsp)
+        return rsp
+      } catch (e) {
+        console.error(e)
+      }
+      return
+    })
+    let replyRelays: Array<string> = []
+    try {
+      replyRelays = (await this.#system.requestRouter?.forReply(ev)) ?? []
+    } catch (e) {
+      console.error(e)
+    }
     const oks = await Promise.all([
-      ...writeRelays.map(async s => {
-        try {
-          const rsp = await s.publish(ev)
-          cb?.(rsp)
-          return rsp
-        } catch (e) {
-          console.error(e)
-        }
-        return
-      }),
-      ...(replyRelays ?? [])
-        .filter(a => !this.#sockets.has(unwrap(sanitizeRelayUrl(a))))
-        .map(a => this.broadcastTo(a, ev)),
+      ...writes,
+      ...replyRelays.filter(a => !this.#sockets.has(unwrap(sanitizeRelayUrl(a)))).map(a => this.broadcastTo(a, ev)),
     ])
     return removeUndefined(oks)
   }
