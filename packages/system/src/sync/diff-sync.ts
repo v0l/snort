@@ -32,6 +32,7 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
   constructor(
     readonly link: NostrLink,
     readonly contentEncrypted: boolean,
+    readonly fallbackTags?: () => Array<Array<string>>,
   ) {
     super()
     this.#sync = new SafeSync(link)
@@ -48,7 +49,8 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
    * Get the current tag set
    */
   get tags() {
-    return this.#applyChanges(this.#sync.value?.tags ?? [], this.#changes)
+    const base = this.#sync.value?.tags ?? (this.hasChanges ? this.fallbackTags?.() : undefined)
+    return this.#applyChanges(base ?? [], this.#changes)
   }
 
   /**
@@ -65,6 +67,10 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
       }
     }
     return []
+  }
+
+  get hasChanges() {
+    return this.#changes.length > 0 || this.#changesEncrypted.length > 0
   }
 
   /**
@@ -121,7 +127,9 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
    * Apply changes and save
    */
   async persist(signer: EventSigner, system: SystemInterface, content?: string) {
-    if (!this.#sync.didSync) {
+    if (content === undefined && !this.hasChanges) return
+
+    if (!this.#sync.value) {
       await this.#sync.sync(system)
       await this.#afterSync(signer)
     }
@@ -160,6 +168,10 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
       eb.fromLink(this.link)
       next = eb.build()
       isNew = true
+    }
+
+    if (isNew) {
+      next.tags.push(...(this.fallbackTags?.() ?? []))
     }
 
     // apply changes onto next

@@ -90,7 +90,11 @@ export class UserState<TAppData> extends EventEmitter<UserStateEvents> {
       ? new DiffSyncTags(new NostrLink(NostrPrefix.Event, pubkey, EventKind.ContactList, pubkey), false)
       : undefined
     this.#relays = pubkey
-      ? new DiffSyncTags(new NostrLink(NostrPrefix.Event, pubkey, EventKind.Relays, pubkey), false)
+      ? new DiffSyncTags(
+          new NostrLink(NostrPrefix.Event, pubkey, EventKind.Relays, pubkey),
+          false,
+          () => (this.#relaysWithoutList() ?? []).map(settingsToRelayTag).filter(a => a !== undefined),
+        )
       : undefined
     if (options?.appdataId && options.initAppdata) {
       const link = new NostrLink(NostrPrefix.Address, options.appdataId, EventKind.AppData, pubkey)
@@ -163,16 +167,6 @@ export class UserState<TAppData> extends EventEmitter<UserStateEvents> {
       this.#appdata?.json,
       [...(this.#standardLists?.values() ?? [])].map(a => [a.link.kind, a.value, a.encryptedTags]),
     )
-
-    // update relay metadata with value from contact list if not found
-    if (this.#relays?.value === undefined && this.#contacts?.value?.content !== undefined && signer) {
-      this.#log("Saving relays to NIP-65 relay list using %O", this.relays)
-      for (const r of this.relays ?? []) {
-        this.#addRelay(r.url, r.settings)
-      }
-
-      await this.#relays?.persist(signer, system)
-    }
   }
 
   get signer() {
@@ -257,13 +251,17 @@ export class UserState<TAppData> extends EventEmitter<UserStateEvents> {
    * Users configured relays
    */
   get relays() {
-    if (this.#relays?.value) {
+    if (this.#relays && (this.#relays.value || this.#relays.hasChanges)) {
       return parseRelayTags(this.#relays.tags)
-    } else if (this.#contacts?.value) {
-      return parseRelaysFromKind(this.#contacts.value)
-    } else {
-      return this.#stateObj?.relays
     }
+    return this.#relaysWithoutList()
+  }
+
+  #relaysWithoutList() {
+    if (this.#contacts?.value) {
+      return parseRelaysFromKind(this.#contacts.value)
+    }
+    return this.#stateObj?.relays
   }
 
   /**
@@ -363,12 +361,11 @@ export class UserState<TAppData> extends EventEmitter<UserStateEvents> {
     const tasks: Promise<void>[] = []
 
     // Save contacts if there are changes
-    if (this.#contacts) {
+    if (this.#contacts && (this.#contacts.hasChanges || (this.#relays?.hasChanges && this.#contacts.value))) {
       const content = JSON.stringify(this.#relaysObject())
       tasks.push(this.#contacts.persist(this.#signer!, this.#system!, content))
     }
 
-    // Save relays if there are changes
     if (this.#relays) {
       tasks.push(this.#relays.persist(this.#signer!, this.#system!))
     }
@@ -393,10 +390,7 @@ export class UserState<TAppData> extends EventEmitter<UserStateEvents> {
    */
   addRelay(addr: string, settings: RelaySettings) {
     this.#ensureInit()
-    this.#addRelay(addr, settings)
-  }
 
-  #addRelay(addr: string, settings: RelaySettings) {
     const tag = settingsToRelayTag({
       url: addr,
       settings,
