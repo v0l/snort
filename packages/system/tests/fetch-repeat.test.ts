@@ -40,6 +40,7 @@ describe("repeat fetch with the same request id", () => {
     systems.push(system)
     system.pool.broadcastTo = async (relay, event) => ({ ok: true, id: event.id, relay, event })
     await system.ConnectToRelay(`ws://localhost:${server.port}`, { read: true, write: true })
+    system.pool.connect = async () => undefined
     return { system, published, reqs }
   }
 

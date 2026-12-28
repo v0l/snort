@@ -317,6 +317,9 @@ export class QueryManager extends EventEmitter<QueryManagerEvents> {
         clearTimeout(hardTimeout)
         resolve()
       })
+    }).catch(e => {
+      this.#releaseFetch(q)
+      throw e
     })
 
     const results = q.feed.takeSnapshot()
