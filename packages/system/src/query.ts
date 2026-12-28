@@ -258,11 +258,16 @@ export class Query extends EventEmitter<QueryEvents> {
 
   readonly outboxPickN?: number
 
+  #settled = false
+
   #log = debug("Query")
 
   constructor(req: RequestBuilder) {
     super()
     this.id = req.id
+    this.on("eose", () => {
+      this.#settled = true
+    })
     this.#feed = new NoteCollection()
     this.#feed.on("event", evs => this.emit("event", evs))
     this.#builderInstances = new Set([])
@@ -304,10 +309,15 @@ export class Query extends EventEmitter<QueryEvents> {
       }
       this.#log("Add query %O to %s", req, this.id)
       this.requests.push(...req.buildRaw())
+      this.#settled = false
       this.#builderInstances.add(req.instance)
       return true
     }
     return false
+  }
+
+  get settled() {
+    return this.#settled
   }
 
   /**

@@ -52,6 +52,8 @@ export class QueryManager extends EventEmitter<QueryManagerEvents> {
    */
   #queries: Map<string, Query> = new Map()
 
+  #pendingFetches = new WeakMap<Query, number>()
+
   /**
    * Pending traces waiting for connection availability
    */
@@ -228,6 +230,12 @@ export class QueryManager extends EventEmitter<QueryManagerEvents> {
    * Compute query to send to relays
    */
   query(req: RequestBuilder): Query {
+    const q = this.#attach(req)
+    this.#pendingFetches.delete(q)
+    return q
+  }
+
+  #attach(req: RequestBuilder): Query {
     this.#ensureCleanupRunning()
     const existing = this.#queries.get(req.id)
     if (existing) {
@@ -278,7 +286,12 @@ export class QueryManager extends EventEmitter<QueryManagerEvents> {
   async fetch(req: RequestBuilder, cb?: (evs: Array<TaggedNostrEvent>) => void) {
     req.withOptions({ groupingDelay: 0 }) //disable grouping timer
     const filters = req.buildRaw()
-    const q = this.query(req)
+    const isNew = !this.#queries.has(req.id)
+    const q = this.#attach(req)
+    const pending = isNew ? 0 : this.#pendingFetches.get(q)
+    if (pending !== undefined) {
+      this.#pendingFetches.set(q, pending + 1)
+    }
     if (cb) {
       q.on("event", cb)
     }
@@ -287,6 +300,11 @@ export class QueryManager extends EventEmitter<QueryManagerEvents> {
 
     // Wait for the query-level eose (fires after grace period)
     await new Promise<void>((resolve, reject) => {
+      if (q.settled) {
+        resolve()
+        return
+      }
+
       const hardTimeout = setTimeout(() => {
         reject(
           new Error(
@@ -299,6 +317,9 @@ export class QueryManager extends EventEmitter<QueryManagerEvents> {
         clearTimeout(hardTimeout)
         resolve()
       })
+    }).catch(e => {
+      this.#releaseFetch(q)
+      throw e
     })
 
     const results = q.feed.takeSnapshot()
@@ -306,7 +327,17 @@ export class QueryManager extends EventEmitter<QueryManagerEvents> {
       q.flush()
       q.off("event", cb)
     }
+    this.#releaseFetch(q)
     return results.filter(a => filters.some(b => eventMatchesFilter(a, b)))
+  }
+
+  #releaseFetch(q: Query) {
+    const pending = this.#pendingFetches.get(q)
+    if (pending === undefined) return
+    this.#pendingFetches.set(q, pending - 1)
+    if (pending === 1) {
+      q.cancel()
+    }
   }
 
   /**
@@ -327,7 +358,7 @@ export class QueryManager extends EventEmitter<QueryManagerEvents> {
     const promises = queries.map(q => {
       return new Promise<void>((resolve, reject) => {
         // Already finished?
-        if (q.traces.length > 0 && q.traces.every(tr => tr.finished)) {
+        if (q.settled) {
           resolve()
           return
         }
