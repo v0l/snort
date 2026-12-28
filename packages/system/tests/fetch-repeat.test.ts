@@ -44,6 +44,20 @@ describe("repeat fetch with the same request id", () => {
     return { system, published, reqs }
   }
 
+  test("FetchAll resolves for a query answered from cache", async () => {
+    const cached = { ...makeEvent("04"), relays: [] }
+    const system = new NostrSystem({
+      checkSigs: false,
+      cachingRelay: { query: async () => [cached], event: async () => true } as any,
+    })
+    systems.push(system)
+    const rb = new RequestBuilder("cached")
+    rb.withFilter().ids([cached.id])
+
+    await system.Fetch(rb)
+    await system.FetchAll()
+  })
+
   test("Fetch leaves a query that has a subscriber", async () => {
     const { system } = await setup()
     const request = () => {
