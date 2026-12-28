@@ -94,7 +94,7 @@ export class SafeSync {
   }
 
   async #sync(system: SystemInterface, relays?: Array<string>) {
-    const rb = new RequestBuilder("sync")
+    const rb = new RequestBuilder(`sync:${crypto.randomUUID()}`)
     rb.withOptions({ skipCache: true, gracePeriod: SafeSyncGracePeriod, outboxPickN: SafeSyncPickN })
     const f = rb.withFilter().link(this.link)
     if (this.#base) {

@@ -46,7 +46,8 @@ async function setup(read: ReadResult, contactContent?: string, lateRelayList?: 
   return { state, published }
 }
 
-const relayTags = (published: Array<NostrEvent>) => published.filter(e => e.kind === EventKind.Relays).map(e => e.tags.filter(t => t[0] === "r"))
+const relayTags = (published: Array<NostrEvent>) =>
+  published.filter(e => e.kind === EventKind.Relays).map(e => e.tags.filter(t => t[0] === "r"))
 
 describe("UserState never publishes over a list it did not read", () => {
   test("login publishes nothing when the relay list is missing", async () => {

@@ -158,6 +158,22 @@ describe("SafeSync across relays that disagree", () => {
     expect(published[0].created_at).toBeGreaterThan(fresh.created_at)
   }, 10_000)
 
+  test("reading a missing event a second time asks the relay again", async () => {
+    const pool = new Pool()
+    const conn = new MockConnection("wss://a.test/")
+    conn.open()
+    pool.add(conn)
+    stop.push(answerWhenAsked(conn, [], 5))
+    const made = makeSystem(pool)
+    qm = made.qm
+
+    const sync = new SafeSync(link)
+    await sync.sync(made.system)
+    await sync.sync(made.system)
+
+    expect(conn.sentRequests.filter(r => r[0] === "REQ")).toHaveLength(2)
+  }, 8_000)
+
   test("sync asks every write relay of the author, not a random sample", async () => {
     const pool = new Pool()
     const urls = ["wss://a.test/", "wss://b.test/", "wss://c.test/", "wss://d.test/", "wss://e.test/"]
