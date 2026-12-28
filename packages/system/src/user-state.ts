@@ -90,10 +90,8 @@ export class UserState<TAppData> extends EventEmitter<UserStateEvents> {
       ? new DiffSyncTags(new NostrLink(NostrPrefix.Event, pubkey, EventKind.ContactList, pubkey), false)
       : undefined
     this.#relays = pubkey
-      ? new DiffSyncTags(
-          new NostrLink(NostrPrefix.Event, pubkey, EventKind.Relays, pubkey),
-          false,
-          () => (this.#relaysWithoutList() ?? []).map(settingsToRelayTag).filter(a => a !== undefined),
+      ? new DiffSyncTags(new NostrLink(NostrPrefix.Event, pubkey, EventKind.Relays, pubkey), false, () =>
+          (this.#relaysWithoutList() ?? []).map(settingsToRelayTag).filter(a => a !== undefined),
         )
       : undefined
     if (options?.appdataId && options.initAppdata) {
