@@ -4,16 +4,13 @@ import { FormattedMessage } from "react-intl"
 
 import AsyncButton from "@/Components/Button/AsyncButton"
 import Relay from "@/Components/Relay/Relay"
-import useEventPublisher from "@/Hooks/useEventPublisher"
 import useLogin from "@/Hooks/useLogin"
 import useRelays from "@/Hooks/useRelays"
-import { saveRelays } from "@/Pages/settings/saveRelays"
 import { sanitizeRelayUrl } from "@/Utils"
 
 import { DiscoverRelays } from "./relays/discover"
 
 const RelaySettingsPage = () => {
-  const { publisher, system } = useEventPublisher()
   const relays = useRelays()
   const { readonly, state } = useLogin(s => ({ v: s.state.version, state: s.state, readonly: s.readonly }))
   const [newRelay, setNewRelay] = useState<string>()
@@ -95,7 +92,7 @@ const RelaySettingsPage = () => {
           </tbody>
         </table>
         <div>
-          <AsyncButton onClick={() => saveRelays(system, publisher, relays)} disabled={readonly}>
+          <AsyncButton onClick={() => state.saveRelays()} disabled={readonly}>
             <FormattedMessage defaultMessage="Save" />
           </AsyncButton>
         </div>

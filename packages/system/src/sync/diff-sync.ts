@@ -187,7 +187,8 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
     return next
   }
 
-  #applyChanges(tags: Array<Array<string>>, changes: Array<TagDiff>) {
+  #applyChanges(source: Array<Array<string>>, changes: Array<TagDiff>) {
+    const tags = [...source]
     for (const change of changes) {
       if (change.tag.length === 0 && change.type !== "replace") continue
 

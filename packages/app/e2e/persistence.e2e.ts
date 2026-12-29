@@ -204,10 +204,15 @@ test.describe("relays", () => {
     await login()
     await page.goto("/settings/relays")
     await page.getByPlaceholder("wss://my-relay.com").fill("new-relay.snort.test")
+    const pending = page.getByText("You have unsaved changes")
+    await page.getByRole("button", { name: "Already backed up" }).click()
+    await expect(pending).toBeHidden()
     await page.getByRole("button", { name: "Add", exact: true }).first().click()
-    await page.getByRole("button", { name: "Save" }).click()
+    await expect(pending).toBeVisible()
+    await page.getByRole("button", { name: "Save", exact: true }).click()
     const ev = await expectPublished(relay, e => e.kind === EventKind.Relays && e.pubkey === alice.pubkey)
     expect(tagValues(ev, "r").sort()).toEqual([RelayUrl, added].sort())
+    await expect(pending).toBeHidden()
 
     const check = async (p: Page) => {
       await p.goto("/settings/relays")
