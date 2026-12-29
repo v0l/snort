@@ -644,6 +644,9 @@
   "C6Lhhp": {
     "defaultMessage": "Live Event"
   },
+  "C6XSoq": {
+    "defaultMessage": "Can't vote because the poll author has no lightning address"
+  },
   "C7642/": {
     "defaultMessage": "Quote Repost"
   },

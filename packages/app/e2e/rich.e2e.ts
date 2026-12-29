@@ -38,6 +38,33 @@ test("voting on a poll zaps the chosen option", async ({ page, world, http }) =>
   expect(http.zapCallbacks[0].searchParams.get("amount")).toBe("50000")
 })
 
+test("a vote cast before the author's profile loads is not dropped", async ({ page, world, relay }) => {
+  relay.replyDelay = 3000
+  relay.delayedKinds = [EventKind.SetMetadata]
+  await page.goto(`/e/${NostrLink.fromEvent(world.notes.bobPoll).encode()}`)
+  await page.getByText("A public one").click()
+  await expect(page.getByRole("link", { name: "Open Wallet" })).toHaveAttribute("href", `lightning:${TestInvoice}`)
+})
+
+test("voting fails with a reason when the author has no lightning address", async ({ page, world, relay }) => {
+  const profile = relay.latest({ kinds: [EventKind.SetMetadata], authors: [bob.pubkey] })
+  const { lud16: _, ...content } = JSON.parse(profile?.content ?? "{}")
+  relay.add(
+    await bob.signer.sign({
+      kind: EventKind.SetMetadata,
+      pubkey: bob.pubkey,
+      created_at: (profile?.created_at ?? 0) + 1,
+      content: JSON.stringify(content),
+      tags: [],
+      id: "",
+      sig: "",
+    }),
+  )
+  await page.goto(`/e/${NostrLink.fromEvent(world.notes.bobPoll).encode()}`)
+  await page.getByText("A public one").click()
+  await expect(page.getByText("Can't vote because the poll author has no lightning address")).toBeVisible()
+})
+
 test("poll vote pays with a connected wallet", async ({ page, world, wallet }) => {
   await connectNwc(page)
   await page.goto(`/e/${NostrLink.fromEvent(world.notes.bobPoll).encode()}`)

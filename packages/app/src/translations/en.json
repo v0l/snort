@@ -1481,6 +1481,12 @@
       "value": "Live Event"
     }
   ],
+  "C6XSoq": [
+    {
+      "type": 0,
+      "value": "Can't vote because the poll author has no lightning address"
+    }
+  ],
   "C7642/": [
     {
       "type": 0,
