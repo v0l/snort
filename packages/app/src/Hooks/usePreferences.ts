@@ -16,7 +16,12 @@ export default function usePreferences<T = UserPreferences>(selector?: (v: UserP
   })
 }
 
+export function useAppDataLoading() {
+  return useLogin(s => Boolean(s.publicKey) && !s.state.appdataSynced)
+}
+
 export function useAllPreferences() {
+  const loading = useAppDataLoading()
   const { id, pref } = useLogin(s => {
     // stored preferences predate newer keys, defaults fill in the gaps
     const pref = {
@@ -32,6 +37,7 @@ export function useAllPreferences() {
   })
   return {
     preferences: pref,
+    loading,
     update: (data: UserPreferences) => {
       updateAppData(id, d => {
         return { ...d, preferences: data }

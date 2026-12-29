@@ -20,6 +20,7 @@ export default function ModerationSettingsPage() {
         <div className="flex items-center mb-2">
           <input
             type="checkbox"
+            disabled={preferences.loading}
             checked={preferences.preferences.showContentWarningPosts}
             onChange={() =>
               preferences.update({

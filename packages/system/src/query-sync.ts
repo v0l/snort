@@ -35,6 +35,18 @@ export const MaxSyncStateValues = 5_000
  */
 export const SyncIneligibleKinds = new Set<number>([EventKind.GiftWrap])
 
+export const SyncIneligibleBackdate = 2 * 24 * 60 * 60
+
+export function fallbackSyncSince(filter: ReqFilter, cached: Array<TaggedNostrEvent>) {
+  const backdated = filter.kinds?.some(k => SyncIneligibleKinds.has(k)) ?? false
+  const seen = backdated
+    ? cached.filter(e => SyncIneligibleKinds.has(e.kind) && eventMatchesFilter(e, filter))
+    : cached
+  const latest = seen.reduce((acc, v) => Math.max(acc, v.created_at), 0)
+  if (latest === 0) return undefined
+  return backdated ? latest - SyncIneligibleBackdate : latest + 1
+}
+
 export interface SyncDimension {
   /** "authors", a tag key like "#t", or "" for kinds-only filters */
   dimension: string

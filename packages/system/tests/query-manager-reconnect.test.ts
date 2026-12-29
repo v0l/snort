@@ -17,13 +17,14 @@ import type { RelayInfoDocument, SystemInterface } from "../src"
 import type { CachedMetadata, UsersFollows } from "../src/cache"
 import type { RelaySettings } from "../src/connection"
 import type { ConnectionPool, ConnectionPoolEvents, ConnectionType, ConnectionTypeEvents } from "../src/connection-pool"
-import type { NostrEvent, OkResponse, ReqCommand } from "../src/nostr"
+import type { NostrEvent, OkResponse, ReqCommand, ReqFilter, TaggedNostrEvent } from "../src/nostr"
 import type { RelayMetadataLoader } from "../src/outbox"
 import type { ProfileLoaderService } from "../src/profile-cache"
 import { Connection } from "../src/connection"
 import { QueryManager } from "../src/query-manager"
 import { DefaultOptimizer } from "../src/query-optimizer"
 import { RequestBuilder } from "../src/request-builder"
+import { fallbackSyncSince, SyncIneligibleKinds } from "../src/query-sync"
 import type { SystemConfig, SystemSnapshot } from "../src/system"
 
 /** Mock connection which can be closed and re-opened like a real websocket */
@@ -211,6 +212,70 @@ function makeStreamingRb(id: string) {
   rb.withFilter().kinds([1311]).tag("a", ["30311:aa:stream"]).limit(200)
   return rb
 }
+
+describe("QueryManager: fallback sync of backdated kinds", () => {
+  const day = 24 * 60 * 60
+  const me = "aa".repeat(32)
+  const latest = Math.floor(Date.now() / 1000) - 60 * 60
+
+  async function firstReq(fallbackSync: "since" | "range-sync", kind: number, cached: Array<number>) {
+    const pool = new MockPool()
+    const system = makeSystem(pool)
+    system.config.fallbackSync = fallbackSync
+    system.config.disableSyncModule = false
+    const events = cached.map((created_at, i) => ({
+      id: `${i}`.repeat(64),
+      pubkey: me,
+      kind,
+      created_at,
+      content: "",
+      sig: "",
+      tags: [["p", me]],
+      relays: [],
+    }))
+    Object.assign(system, { cacheRelay: { query: async () => events } })
+    const conn = new MockConnection("wss://relay.test")
+    pool.add(conn)
+    const qm = new QueryManager(system)
+    const rb = new RequestBuilder("dms")
+    rb.withOptions({ groupingDelay: 0, useSyncModule: true })
+    rb.withFilter().kinds([kind]).tag("p", [me])
+    qm.query(rb).start()
+    await sleep(20)
+    for (let i = 0; i < conn.sentRequests.length; i++) {
+      conn.emit("eose", conn.sentRequests[i][1])
+      await sleep(1)
+    }
+    qm.destroy()
+    const sent = conn.sentRequests.map(r => r[2] as ReqFilter)
+    return sent[sent.length - 1]
+  }
+
+  for (const kind of SyncIneligibleKinds) {
+    test(`since fallback reaches back 2 days for kind ${kind}`, async () => {
+      expect((await firstReq("since", kind, [latest - day, latest])).since).toBe(latest - 2 * day)
+    })
+
+    test(`since fallback asks for all of kind ${kind} with an empty cache`, async () => {
+      expect((await firstReq("since", kind, [])).since).toBeUndefined()
+    })
+
+    test(`range-sync fallback reaches back 2 days for kind ${kind}`, async () => {
+      expect((await firstReq("range-sync", kind, [latest])).since).toBeLessThanOrEqual(latest - 2 * day)
+    })
+  }
+
+  test("since fallback ignores newer events of other kinds for gift wraps", () => {
+    const ev = (kind: number, created_at: number) =>
+      ({ id: "", pubkey: me, kind, created_at, content: "", sig: "", tags: [], relays: [] }) as TaggedNostrEvent
+    const cached = [ev(1059, latest - day), ev(4, latest)]
+    expect(fallbackSyncSince({ kinds: [1059] }, cached)).toBe(latest - 3 * day)
+  })
+
+  test("since fallback continues after the newest event of other kinds", async () => {
+    expect((await firstReq("since", 1, [latest])).since).toBe(latest + 1)
+  })
+})
 
 describe("QueryManager — streaming subscriptions across reconnects", () => {
   let pool: MockPool

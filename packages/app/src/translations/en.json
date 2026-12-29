@@ -4113,6 +4113,16 @@
       "value": "Supported Extensions"
     }
   ],
+  "aOO2aS": [
+    {
+      "type": 0,
+      "value": "Your preferences could not be saved: "
+    },
+    {
+      "type": 1,
+      "value": "error"
+    }
+  ],
   "aRex7h": [
     {
       "type": 0,

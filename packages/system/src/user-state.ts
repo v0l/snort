@@ -124,6 +124,10 @@ export class UserState<TAppData> extends EventEmitter<UserStateEvents> {
    */
   async init(signer: EventSigner | undefined, system: SystemInterface) {
     if (this.#initPromise) {
+      if (signer && !this.#signer) {
+        this.#signer = signer
+        this.#initPromise = this.#initPromise.then(() => this.#performInit(signer, system))
+      }
       return this.#initPromise
     }
 
@@ -277,6 +281,10 @@ export class UserState<TAppData> extends EventEmitter<UserStateEvents> {
   /**
    * App specific data
    */
+  get appdataSynced() {
+    return this.#appdata?.synced ?? false
+  }
+
   get appdata() {
     return this.#appdata?.json ?? this.#stateObj?.appdata
   }
