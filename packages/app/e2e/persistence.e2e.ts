@@ -195,6 +195,28 @@ test.describe("direct messages", () => {
     await openChat(bobPage, alice.displayName)
     await expect(bobPage.locator("div[dir=auto]", { hasText: text })).toBeVisible()
   })
+
+  test("a message wrapped with an older date arrives after a restart", async ({ page, relay, world, login }) => {
+    await login()
+    await openChat(page, bob.displayName)
+    await expect(page.locator("div[dir=auto]", { hasText: world.dmText })).toBeVisible()
+
+    const text = "Sent while Alice was away"
+    const rumor = bob.publisher.createUnsigned(EventKind.ChatRumor, text, eb => eb.tag(["p", alice.pubkey]))
+    const seal = await bob.publisher.sealRumor(rumor, alice.pubkey)
+    const known = relay.events.filter(e => e.kind === EventKind.GiftWrap).map(e => e.created_at)
+    const wrap = await new EventBuilder()
+      .pubKey(bob.pubkey)
+      .kind(EventKind.GiftWrap)
+      .tag(["p", alice.pubkey])
+      .content(await bob.signer.nip44Encrypt(JSON.stringify(seal), alice.pubkey))
+      .createdAt(Math.max(...known) - 20 * 60 * 60)
+      .buildAndSign(bob.signer)
+    relay.add(wrap)
+
+    await page.reload()
+    await expect(page.locator("div[dir=auto]", { hasText: text })).toBeVisible()
+  })
 })
 
 test.describe("relays", () => {
