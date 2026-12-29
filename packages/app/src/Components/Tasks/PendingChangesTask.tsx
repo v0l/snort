@@ -4,6 +4,7 @@ import { FormattedMessage } from "react-intl"
 import { BaseUITask } from "@/Components/Tasks/index"
 import type { LoginSession } from "@/Utils/Login"
 import AsyncButton from "@/Components/Button/AsyncButton"
+import { saveOrToast } from "@/Components/Toaster/Toaster"
 import useLogin from "@/Hooks/useLogin"
 
 export class PendingChangesTask extends BaseUITask {
@@ -22,7 +23,10 @@ function PendingChangesContent() {
   const session = useLogin()
 
   const handleSave = async () => {
-    await session.state.saveAll()
+    await saveOrToast(
+      () => session.state.saveAll(),
+      reason => <FormattedMessage defaultMessage="Could not save your settings: {reason}" values={{ reason }} />,
+    )
   }
 
   return (

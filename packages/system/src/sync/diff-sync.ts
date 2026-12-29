@@ -19,6 +19,17 @@ interface DiffSyncTagsEvents {
   change(): void
 }
 
+function parseTags(plain: string | undefined): Array<Array<string>> | undefined {
+  if (plain === undefined) return
+  if (plain === "") return []
+  try {
+    const tags: unknown = JSON.parse(plain)
+    if (Array.isArray(tags) && tags.every(a => Array.isArray(a))) return tags
+  } catch {
+    return
+  }
+}
+
 /**
  * Add/Remove tags from event
  */
@@ -27,7 +38,7 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
   #sync: SafeSync
   #changes: Array<TagDiff> = []
   #changesEncrypted: Array<TagDiff> = []
-  #decryptedContent?: string
+  #decrypted?: { content: string; plain: string }
 
   constructor(
     readonly link: NostrLink,
@@ -57,16 +68,7 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
    * Get decrypted content
    */
   get encryptedTags() {
-    if (this.#decryptedContent && this.#decryptedContent.startsWith("[") && this.#decryptedContent.endsWith("]")) {
-      try {
-        const tags = JSON.parse(this.#decryptedContent) as Array<Array<string>>
-        return tags
-      } catch {
-        // Corrupted encrypted tag data — return empty rather than crashing
-        return []
-      }
-    }
-    return []
+    return parseTags(this.#decrypted?.plain) ?? []
   }
 
   get hasChanges() {
@@ -146,25 +148,43 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
     }
 
     const isNew = this.#sync.value === undefined
+    const hasPrivateChanges = this.#changesEncrypted.length > 0
+    if (hasPrivateChanges) {
+      await this.#requireReadable(signer)
+    }
     const next = this.#nextEvent(content)
-    let nextDecryptedContent: string | undefined
-    // content is populated as tags, encrypt it
-    if (next.content.length > 0 && !content) {
-      nextDecryptedContent = next.content
-      next.content = await signer.nip44Encrypt(next.content, await signer.getPubKey())
+    let nextDecrypted = content === undefined ? this.#decrypted : undefined
+    if (hasPrivateChanges) {
+      const plain = next.content
+      next.content = await signer.nip44Encrypt(plain, await signer.getPubKey())
+      nextDecrypted = { content: next.content, plain }
     }
     await this.#sync.update(next, signer, system, !isNew)
 
     // update decrypted content after internal sync update
-    this.#decryptedContent = nextDecryptedContent
+    this.#decrypted = nextDecrypted
     this.emit("change")
   }
 
   async #afterSync(signer: EventSigner | undefined) {
     if (this.#sync.value?.content && this.contentEncrypted && signer) {
-      const decrypted = await decryptSigner(this.#sync.value.content, signer)
-      this.#decryptedContent = decrypted
+      await this.#decrypt(this.#sync.value.content, signer)
       this.emit("change")
+    }
+  }
+
+  async #decrypt(content: string, signer: EventSigner) {
+    if (this.#decrypted?.content !== content) {
+      this.#decrypted = { content, plain: await decryptSigner(content, signer) }
+    }
+  }
+
+  async #requireReadable(signer: EventSigner) {
+    const content = this.#sync.value?.content
+    if (!content) return
+    await this.#decrypt(content, signer)
+    if (!parseTags(this.#decrypted?.plain)) {
+      throw new Error("The private entries of this list could not be read, nothing was saved")
     }
   }
 

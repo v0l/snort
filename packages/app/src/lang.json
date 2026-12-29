@@ -803,6 +803,9 @@
   "F/6VqP": {
     "defaultMessage": "Server"
   },
+  "F3XT31": {
+    "defaultMessage": "Could not save your mute list: {reason}"
+  },
   "F3l7xL": {
     "defaultMessage": "Add Account"
   },
@@ -1366,6 +1369,9 @@
   },
   "Rs4kCE": {
     "defaultMessage": "Bookmark"
+  },
+  "RxMohZ": {
+    "defaultMessage": "Could not save your settings: {reason}"
   },
   "S/NV2G": {
     "defaultMessage": "Loading note: {id}"
