@@ -11,8 +11,6 @@ import {
 } from "@snort/system"
 import PowWorkerURL from "@snort/system/src/pow-worker.ts?worker&url"
 
-import { unwrap } from "@/Utils/index"
-
 import {
   compress,
   expand_filter,
@@ -110,5 +108,9 @@ export class WasmPowWorker implements PowMiner {
 export { wasmInit, WasmPath }
 export const hasWasm =
   "WebAssembly" in globalThis && typeof localStorage !== "undefined" && localStorage.getItem("wasm") !== "off"
-const DefaultPowWorker = hasWasm ? undefined : new PowWorker(PowWorkerURL)
-export const GetPowWorker = () => (hasWasm ? new WasmPowWorker() : unwrap(DefaultPowWorker))
+let defaultPowWorker: PowWorker | undefined
+function getDefaultPowWorker() {
+  defaultPowWorker ??= new PowWorker(PowWorkerURL)
+  return defaultPowWorker
+}
+export const GetPowWorker = () => (hasWasm ? new WasmPowWorker() : getDefaultPowWorker())
