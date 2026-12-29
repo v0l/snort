@@ -120,6 +120,27 @@ test.describe("relays", () => {
     expect(tagValues(ev, "r").sort()).toEqual([RelayUrl, "wss://new-relay.snort.test/"].sort())
   })
 
+  test("an added relay shows up without leaving the page", async ({ page }) => {
+    await page.goto("/settings/relays")
+    await page.getByPlaceholder("wss://my-relay.com").fill("new-relay.snort.test")
+    await page.getByRole("button", { name: "Add", exact: true }).first().click()
+    const row = page.getByRole("row").filter({ has: page.getByTitle("wss://new-relay.snort.test/") })
+    await expect(row).toBeVisible()
+    await expect(row.getByText("Connected")).toBeVisible()
+  })
+
+  for (const permission of ["Read", "Write"]) {
+    test(`toggling ${permission} changes its label`, async ({ page }) => {
+      await page.goto("/settings/relays")
+      const label = page.getByRole("row", { name: /snort e2e relay/ }).getByText(permission, { exact: true })
+      await expect(label).not.toHaveClass(/text-gray/)
+      await label.click()
+      await expect(label).toHaveClass(/text-gray/)
+      await label.click()
+      await expect(label).not.toHaveClass(/text-gray/)
+    })
+  }
+
   test("remove", async ({ page, relay }) => {
     await page.goto("/settings/relays")
     await icon(page.getByRole("row", { name: /snort e2e relay/ }), "trash").click()
@@ -133,6 +154,9 @@ test.describe("relays", () => {
     await expect(page).toHaveURL(/\/settings\/relays\/.+/)
     await expect(page.getByText("Supported NIPs")).toBeVisible()
     await expect(page.getByRole("button", { name: "View Feed" })).toBeVisible()
+    const read = page.getByText("Read", { exact: true })
+    await read.click()
+    await expect(read).toHaveClass(/text-gray/)
   })
 })
 

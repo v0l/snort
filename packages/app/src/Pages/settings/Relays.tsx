@@ -89,8 +89,8 @@ const RelaySettingsPage = () => {
             </tr>
           </thead>
           <tbody>
-            {Object.keys(relays || {}).map(a => (
-              <Relay addr={a} key={a} />
+            {Object.entries(relays || {}).map(([a, settings]) => (
+              <Relay addr={a} settings={settings} key={a} />
             ))}
           </tbody>
         </table>

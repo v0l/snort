@@ -13,6 +13,7 @@ import RelayStatusLabel from "@/Components/Relay/status-label"
 import RelayUptime from "@/Components/Relay/uptime"
 import ProfileImage from "@/Components/User/ProfileImage"
 import useRelayState from "@/Feed/RelayState"
+import useRelays from "@/Hooks/useRelays"
 import { getRelayName, parseId } from "@/Utils"
 
 const RelayInfo = () => {
@@ -20,6 +21,7 @@ const RelayInfo = () => {
   const [info, setInfo] = useState<RelayInfoDocument>()
 
   const conn = useRelayState(params.id ?? "")
+  const relays = useRelays()
 
   useEffect(() => {
     let cancelled = false
@@ -93,7 +95,7 @@ const RelayInfo = () => {
                   <FormattedMessage defaultMessage="Permissions" />
                 </div>
                 <div>
-                  <RelayPermissions conn={conn} />
+                  <RelayPermissions addr={conn.address} settings={relays[conn.address] ?? conn.settings} />
                 </div>
               </div>
               <div className="flex flex-col gap-2">
