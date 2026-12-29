@@ -18,6 +18,7 @@ export class JsonEventSync<T> extends EventEmitter<JsonEventSyncEvents> {
   #log = debug("JsonEventSync")
   #sync: SafeSync
   #json: T
+  #readContent?: string
 
   constructor(
     initValue: T,
@@ -62,7 +63,7 @@ export class JsonEventSync<T> extends EventEmitter<JsonEventSyncEvents> {
     if (res) {
       if (this.encrypt) {
         if (!signer) return
-        this.#json = JSON.parse(await decryptSigner(this.#sync.value!.content, signer)) as T
+        await this.#decrypt(signer)
       } else {
         this.#json = JSON.parse(this.#sync.value!.content) as T
       }
@@ -91,13 +92,26 @@ export class JsonEventSync<T> extends EventEmitter<JsonEventSyncEvents> {
       }
     }
 
+    if (this.encrypt && next.content && !isNew && next.content !== this.#readContent) {
+      await this.#decrypt(signer)
+      this.emit("change")
+      throw new Error("The saved data was only just read, nothing was saved, please try again")
+    }
+
     next.content = JSON.stringify(this.#json)
     if (this.encrypt) {
       next.content = await signer.nip44Encrypt(next.content, await signer.getPubKey())
     }
 
     await this.#sync.update(next, signer, system, !isNew)
+    this.#readContent = next.content
     this.emit("change")
+  }
+
+  async #decrypt(signer: EventSigner) {
+    const content = this.#sync.value!.content
+    this.#json = JSON.parse(await decryptSigner(content, signer)) as T
+    this.#readContent = content
   }
 
   /**
