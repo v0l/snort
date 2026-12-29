@@ -26,6 +26,11 @@ export abstract class WorkerBaseCache<T extends CachedBase>
   ) {
     super()
     this.#relay = relay
+    this.on("change", keys => {
+      for (const k of keys) {
+        this.#notifyKeyListeners(k)
+      }
+    })
   }
 
   async clear() {
@@ -87,6 +92,10 @@ export abstract class WorkerBaseCache<T extends CachedBase>
       for (const o of mapped) {
         this.#cache.set(o.pubkey, o)
       }
+      this.emit(
+        "change",
+        mapped.map(a => a.pubkey),
+      )
     }
     this.#log(`Loaded %d/%d in %d ms`, this.#cache.size, this.#keys.size, (unixNowMs() - start).toLocaleString())
   }
@@ -185,15 +194,11 @@ export abstract class WorkerBaseCache<T extends CachedBase>
     const k = this.key(obj)
     this.setInternal(obj)
     this.emit("change", [k])
-    this.#notifyKeyListeners(k)
   }
 
   async bulkSet(obj: T[] | readonly T[]) {
     obj.map(a => this.setInternal(a))
     this.emit("change", obj.map(this.key))
-    for (const v of obj) {
-      this.#notifyKeyListeners(this.key(v))
-    }
   }
 
   async update(obj: T): Promise<"new" | "refresh" | "updated" | "no_change"> {

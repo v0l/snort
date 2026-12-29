@@ -81,8 +81,11 @@ export abstract class FeedCache<TCached> extends EventEmitter<CacheEvents<TCache
         ((this.#hits / (this.#hits + this.#miss)) * 100).toFixed(1),
       )
     }, 30_000)
-    this.on("change", () => {
+    this.on("change", keys => {
       this.#snapshot = this.takeSnapshot()
+      for (const k of keys) {
+        this.#notifyKeyListeners(k)
+      }
     })
   }
 
@@ -167,12 +170,16 @@ export abstract class FeedCache<TCached> extends EventEmitter<CacheEvents<TCache
   async bulkGet(keys: Array<string>) {
     const missing = keys.filter(a => !this.cache.has(a))
     if (missing.length > 0 && this.store) {
-      const cached = await this.store.bulkGet(missing)
+      const cached = removeUndefined(await this.store.bulkGet(missing))
       cached.forEach(a => {
-        if (a) {
-          this.cache.set(this.key(a), a)
-        }
+        this.cache.set(this.key(a), a)
       })
+      if (cached.length > 0) {
+        this.emit(
+          "change",
+          cached.map(a => this.key(a)),
+        )
+      }
     }
     return removeUndefined(keys.map(a => this.cache.get(a)))
   }
@@ -189,7 +196,6 @@ export abstract class FeedCache<TCached> extends EventEmitter<CacheEvents<TCache
       }
     }
     this.emit("change", [k])
-    this.#notifyKeyListeners(k)
   }
 
   async bulkSet(obj: Array<TCached> | Readonly<Array<TCached>>) {
@@ -206,9 +212,6 @@ export abstract class FeedCache<TCached> extends EventEmitter<CacheEvents<TCache
       "change",
       obj.map(a => this.key(a)),
     )
-    for (const v of obj) {
-      this.#notifyKeyListeners(this.key(v))
-    }
   }
 
   async update<TCachedWithCreated extends TCached & { created: number; loaded: number }>(m: TCachedWithCreated) {
