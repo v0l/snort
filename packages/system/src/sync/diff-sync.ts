@@ -73,6 +73,17 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
     return this.#changes.length > 0 || this.#changesEncrypted.length > 0
   }
 
+  get hasPendingChanges() {
+    if (!this.hasChanges) return false
+    const differs = (from: Array<Array<string>>, to: Array<Array<string>>) =>
+      JSON.stringify(this.#applyChanges(from, [])) !== JSON.stringify(to)
+    const encrypted = this.encryptedTags
+    return (
+      differs(this.#sync.value?.tags ?? [], this.tags) ||
+      differs(encrypted, this.#applyChanges(encrypted, this.#changesEncrypted))
+    )
+  }
+
   /**
    * Add a tag
    */
@@ -187,7 +198,8 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
     return next
   }
 
-  #applyChanges(tags: Array<Array<string>>, changes: Array<TagDiff>) {
+  #applyChanges(source: Array<Array<string>>, changes: Array<TagDiff>) {
+    const tags = [...source]
     for (const change of changes) {
       if (change.tag.length === 0 && change.type !== "replace") continue
 

@@ -187,56 +187,12 @@ export class UserState<TAppData> extends EventEmitter<UserStateEvents> {
    * Get the number of pending changes that haven't been saved to Nostr yet
    */
   get pendingChanges() {
-    let count = 0
-
-    // Check contacts for pending changes
-    if (this.#contacts) {
-      // DiffSyncTags stores changes in private #changes array, but we can check if tags differ from value
-      // If there's a value (synced event) and tags differ from value.tags, there are pending changes
-      const syncedTags = this.#contacts.value?.tags ?? []
-      const currentTags = this.#contacts.tags
-      if (JSON.stringify(syncedTags) !== JSON.stringify(currentTags)) {
-        count++
-      }
-    }
-
-    // Check relays for pending changes
-    if (this.#relays) {
-      const syncedTags = this.#relays.value?.tags ?? []
-      const currentTags = this.#relays.tags
-      if (JSON.stringify(syncedTags) !== JSON.stringify(currentTags)) {
-        count++
-      }
-    }
+    const synced = [this.#contacts, this.#relays, ...(this.#standardLists?.values() ?? [])]
+    let count = synced.filter(a => a?.hasPendingChanges).length
 
     // Check app data for pending changes
     if (this.#appdata && this.#appdata.hasPendingChanges) {
       count++
-    }
-
-    // Check all standard lists for pending changes
-    if (this.#standardLists) {
-      for (const list of this.#standardLists.values()) {
-        const syncedTags = list.value?.tags ?? []
-        const currentTags = list.tags
-        let syncedEncrypted = list.value?.content ?? ""
-        const currentEncrypted = list.encryptedTags
-
-        try {
-          syncedEncrypted = JSON.stringify(JSON.parse(syncedEncrypted))
-        } catch {
-          //ignore
-          syncedEncrypted = JSON.stringify(currentEncrypted)
-        }
-
-        // Check both regular tags and encrypted content
-        if (
-          JSON.stringify(syncedTags) !== JSON.stringify(currentTags) ||
-          syncedEncrypted !== JSON.stringify(currentEncrypted)
-        ) {
-          count++
-        }
-      }
     }
 
     return count
