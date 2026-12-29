@@ -23,6 +23,7 @@ const edits: Array<[string, (state: State) => unknown]> = [
   ["follow added", s => s.follow(NostrLink.publicKey("b".repeat(64)))],
   ["follow removed", s => s.unfollow(NostrLink.publicKey(OTHER))],
   ["follows replaced", s => s.replaceFollows([])],
+  ["muted", s => s.mute(NostrLink.publicKey("c".repeat(64)))],
   ["list item added", s => s.addToList(EventKind.BlossomServerList, new UnknownTag(["server", "https://b.example/"]))],
   [
     "list item removed",
@@ -41,7 +42,11 @@ async function setup() {
       ["r", "wss://c.example/"],
     ]),
     await sign(EventKind.ContactList, [["p", OTHER]]),
-    await sign(EventKind.BlossomServerList, [["server", "https://a.example/"]]),
+    await sign(EventKind.BlossomServerList, [
+      ["server", "https://a.example/"],
+      ["server", "https://d.example/"],
+      ["server", "https://d.example/"],
+    ]),
   ]
   const published: Array<NostrEvent> = []
   const system = {
@@ -75,6 +80,11 @@ describe("UserState pending changes", () => {
 
     await state.saveAll()
     expect(published.length).toBeGreaterThan(0)
+    expect(state.pendingChanges).toBe(0)
+  })
+
+  test("duplicate tags in a synced list are not a pending change", async () => {
+    const { state } = await setup()
     expect(state.pendingChanges).toBe(0)
   })
 
