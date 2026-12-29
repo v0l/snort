@@ -1,30 +1,30 @@
-import type { ConnectionType } from "@snort/system/dist/connection-pool"
+import type { RelaySettings } from "@snort/system"
 import { FormattedMessage } from "react-intl"
 
 import useLogin from "@/Hooks/useLogin"
 
-export default function RelayPermissions({ conn }: { conn: ConnectionType }) {
+export default function RelayPermissions({ addr, settings }: { addr: string; settings: RelaySettings }) {
   const { state } = useLogin(s => ({ v: s.state.version, state: s.state }))
 
   return (
     <div className="flex gap-2 cursor-pointer select-none">
       <div
-        className={conn.settings.read ? "" : "text-gray"}
+        className={settings.read ? "" : "text-gray"}
         onClick={() =>
-          state.updateRelay(conn.address, {
-            read: !conn.settings.read,
-            write: conn.settings.write,
+          state.updateRelay(addr, {
+            read: !settings.read,
+            write: settings.write,
           })
         }
       >
         <FormattedMessage defaultMessage="Read" />
       </div>
       <div
-        className={conn.settings.write ? "" : "text-gray"}
+        className={settings.write ? "" : "text-gray"}
         onClick={() =>
-          state.updateRelay(conn.address, {
-            read: conn.settings.read,
-            write: !conn.settings.write,
+          state.updateRelay(addr, {
+            read: settings.read,
+            write: !settings.write,
           })
         }
       >

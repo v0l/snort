@@ -1,3 +1,4 @@
+import type { RelaySettings } from "@snort/system"
 import { Link } from "react-router-dom"
 
 import useRelayState from "@/Feed/RelayState"
@@ -11,13 +12,13 @@ import RelayUptime from "./uptime"
 
 export interface RelayProps {
   addr: string
+  settings: RelaySettings
 }
 
 export default function Relay(props: RelayProps) {
   const connection = useRelayState(props.addr)
   const { state } = useLogin(s => ({ v: s.state.version, state: s.state }))
-  if (!connection) return
-  const name = connection.info?.name ?? getRelayName(props.addr)
+  const name = connection?.info?.name ?? getRelayName(props.addr)
   return (
     <tr>
       <td className="text-ellipsis" title={props.addr}>
@@ -29,7 +30,7 @@ export default function Relay(props: RelayProps) {
         <RelayStatusLabel conn={connection} />
       </td>
       <td>
-        <RelayPermissions conn={connection} />
+        <RelayPermissions addr={props.addr} settings={props.settings} />
       </td>
       <td className="text-center">
         <RelayUptime url={props.addr} />
