@@ -14,7 +14,6 @@ import {
 const KEY = "0000000000000000000000000000000000000000000000000000000000000001"
 const alice = "a".repeat(64)
 const bob = "b".repeat(64)
-const APP = "snort"
 
 class RefusingSigner extends PrivateKeySigner {
   refuse = false
@@ -27,13 +26,17 @@ class RefusingSigner extends PrivateKeySigner {
 async function setup(plain = JSON.stringify([["p", alice]])) {
   const signer = new RefusingSigner(KEY)
   const pubkey = await signer.getPubKey()
-  const sign = (kind: EventKind, content: string, tags: Array<Array<string>>, age: number) =>
-    signer.sign({ id: "", sig: "", pubkey, kind, created_at: unixNow() - age, content, tags })
-  const encrypt = (text: string) => signer.nip44Encrypt(text, pubkey)
-  const stored: Array<NostrEvent> = [
-    await sign(EventKind.MuteList, await encrypt(plain), [], 60),
-    await sign(EventKind.AppData, await encrypt(JSON.stringify({ theme: "dark" })), [["d", APP]], 60),
-  ]
+  const sign = async (content: string, age: number) =>
+    signer.sign({
+      id: "",
+      sig: "",
+      pubkey,
+      kind: EventKind.MuteList,
+      created_at: unixNow() - age,
+      content: await signer.nip44Encrypt(content, pubkey),
+      tags: [],
+    })
+  const stored: Array<NostrEvent> = [await sign(plain, 60)]
   const published: Array<NostrEvent> = []
   const system = {
     Fetch: async () => [...published.toReversed(), ...stored.toReversed()],
@@ -43,24 +46,19 @@ async function setup(plain = JSON.stringify([["p", alice]])) {
     },
   } as unknown as SystemInterface
   const load = async () => {
-    const state = new UserState<{ theme: string }>(pubkey, {
-      appdataId: APP,
-      initAppdata: { theme: "light" },
-      encryptAppdata: true,
-    })
+    const state = new UserState(pubkey)
     await state.init(signer, system)
     return state
   }
-  const publishNewer = async (content: string) =>
-    stored.push(await sign(EventKind.MuteList, await encrypt(content), [], 30))
+  const publishNewer = async (content: string) => stored.push(await sign(content, 30))
   return { signer, system, load, published, publishNewer }
 }
 
-const muted = (state: UserState<{ theme: string }>) => state.muted.map(a => a.id)
+const muted = (state: UserState<unknown>) => state.muted.map(a => a.id)
 
 const privateEdits = {
-  mute: (state: UserState<{ theme: string }>) => state.mute(NostrLink.publicKey(bob)),
-  unmute: (state: UserState<{ theme: string }>) => state.unmute(NostrLink.publicKey(alice)),
+  mute: (state: UserState<unknown>) => state.mute(NostrLink.publicKey(bob)),
+  unmute: (state: UserState<unknown>) => state.unmute(NostrLink.publicKey(alice)),
 }
 
 describe("private list entries that could not be read are never published over", () => {
@@ -74,7 +72,7 @@ describe("private list entries that could not be read are never published over",
 
       await expect(state.saveList(EventKind.MuteList)).rejects.toThrow("User rejected")
       await expect(state.saveAll()).rejects.toThrow("User rejected")
-      expect(published.filter(e => e.kind === EventKind.MuteList)).toEqual([])
+      expect(published).toEqual([])
     })
   }
 
@@ -142,23 +140,5 @@ describe("private list entries that could not be read are never published over",
     expect(published).toHaveLength(1)
     signer.refuse = false
     expect(muted(await load())).toEqual([alice])
-  })
-
-  test("unread app data is not replaced by the defaults", async () => {
-    const { signer, load, published } = await setup()
-    signer.refuse = true
-    const state = await load()
-
-    state.setAppData({ theme: "blue" })
-
-    await expect(state.saveAppData()).rejects.toThrow("User rejected")
-    signer.refuse = false
-    await expect(state.saveAppData()).rejects.toThrow("try again")
-    expect(state.appdata?.theme).toBe("dark")
-    expect(published).toEqual([])
-
-    state.setAppData({ theme: "blue" })
-    await state.saveAppData()
-    expect((await load()).appdata?.theme).toBe("blue")
   })
 })

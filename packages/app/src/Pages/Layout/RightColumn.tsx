@@ -3,7 +3,7 @@ import { FormattedMessage } from "react-intl"
 
 import DvmSelector from "@/Components/DvmSelector"
 import Icon from "@/Components/Icons/Icon"
-import usePreferences from "@/Hooks/usePreferences"
+import usePreferences, { useAppDataLoading } from "@/Hooks/usePreferences"
 import { setPreference } from "@/Utils/Login"
 
 import { AskSnortInput } from "@/Components/AskSnort/AskSnortInput"
@@ -19,6 +19,7 @@ export default function RightColumn() {
   const isAiChatPage = globalThis.location.pathname.startsWith("/agent")
   const [showDvmSelector, setShowDvmSelector] = useState(false)
   const currentProvider = usePreferences(s => s.trendingDvmPubkey)
+  const loading = useAppDataLoading()
   if (!show) return null
 
   return (
@@ -35,6 +36,7 @@ export default function RightColumn() {
             <button
               type="button"
               onClick={() => setShowDvmSelector(true)}
+              disabled={loading}
               className="plain p-1.5 rounded-lg text-neutral-400 hover:bg-layer-2"
               aria-label="Popular notes provider"
               title="Popular notes provider"

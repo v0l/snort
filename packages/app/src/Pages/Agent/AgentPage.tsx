@@ -11,7 +11,7 @@ import { Note } from "@/Components/Event/Note/Note"
 import { mapEventToProfile, type NostrEvent, type TaggedNostrEvent } from "@snort/system"
 import AsyncButton from "@/Components/Button/AsyncButton"
 import { SnortContext } from "@snort/system-react"
-import usePreferences from "@/Hooks/usePreferences"
+import usePreferences, { useAppDataLoading } from "@/Hooks/usePreferences"
 import { setPreference } from "@/Utils/Login"
 import Icon from "@/Components/Icons/Icon"
 
@@ -84,6 +84,7 @@ export default function AgentPage() {
   const { state } = useLocation()
   const { runStream, models: listModels } = useAiAgent()
   const system = use(SnortContext)
+  const appDataLoading = useAppDataLoading()
   const { agentModel } = usePreferences(s => ({
     agentModel: s.agentModel,
   }))
@@ -382,6 +383,7 @@ export default function AgentPage() {
               </label>
               <select
                 value={agentModel || ""}
+                disabled={appDataLoading}
                 onChange={e => {
                   setPreference({ agentModel: e.target.value }).catch(console.error)
                 }}

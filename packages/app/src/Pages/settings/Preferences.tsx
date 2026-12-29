@@ -12,8 +12,8 @@ import messages from "./messages"
 
 const PreferencesPage = () => {
   const { formatMessage } = useIntl()
-  const { preferences: pref, update: setPref, save } = useAllPreferences()
-  const [error, _setError] = useState("")
+  const { preferences: pref, update: setPref, save, loading } = useAllPreferences()
+  const [error, setError] = useState("")
   const { lang } = useLocale()
 
   function row(title: ReactNode, description: ReactNode | undefined, control: ReactNode) {
@@ -28,15 +28,30 @@ const PreferencesPage = () => {
     )
   }
 
+  async function trySave() {
+    setError("")
+    try {
+      await save()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  const errorMessage = error && (
+    <b className="warning">
+      <FormattedMessage defaultMessage="Your preferences could not be saved: {error}" values={{ error }} />
+    </b>
+  )
+
   return (
-    <div className="flex flex-col gap-6">
+    <fieldset disabled={loading} className="flex flex-col gap-6 min-w-0 disabled:opacity-50">
       <h3>
         <FormattedMessage defaultMessage="Preferences" />
       </h3>
-      <AsyncButton onClick={() => save()}>
+      <AsyncButton onClick={trySave} disabled={loading}>
         <FormattedMessage defaultMessage="Save" />
       </AsyncButton>
-      {error && <b className="warning">{error}</b>}
+      {errorMessage}
 
       {/** START CONTROLS */}
 
@@ -438,11 +453,11 @@ const PreferencesPage = () => {
         />,
       )}
 
-      <AsyncButton onClick={() => save()}>
+      <AsyncButton onClick={trySave} disabled={loading}>
         <FormattedMessage defaultMessage="Save" />
       </AsyncButton>
-      {error && <b className="error">{error}</b>}
-    </div>
+      {errorMessage}
+    </fieldset>
   )
 }
 export default PreferencesPage

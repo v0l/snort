@@ -17,7 +17,14 @@ import { NegentropyFlow } from "./negentropy/negentropy-flow"
 import { NoteCollection } from "./note-collection"
 import { Query, QueryTrace, type QueryTraceEvent } from "./query"
 import type { SyncStateStore } from "./cache-relay"
-import { computeSyncState, getSyncDimension, planFilterSync, type SyncRecordPending, syncStateKey } from "./query-sync"
+import {
+  computeSyncState,
+  fallbackSyncSince,
+  getSyncDimension,
+  planFilterSync,
+  type SyncRecordPending,
+  syncStateKey,
+} from "./query-sync"
 import { eventMatchesFilter, isRequestSatisfied } from "./request-matcher"
 import { trimFilters } from "./request-trim"
 import { RangeSync } from "./sync/range-sync"
@@ -762,13 +769,9 @@ export class QueryManager extends EventEmitter<QueryManagerEvents> {
     eventSet: Array<TaggedNostrEvent>,
     filters: Array<ReqFilter>,
   ) {
-    const latest = eventSet.reduce((acc, v) => (acc = v.created_at > acc ? v.created_at : acc), 0)
     const newFilters = filters.map(a => {
-      if (a.since || latest === 0) return a
-      return {
-        ...a,
-        since: latest + 1,
-      }
+      const since = a.since ? undefined : fallbackSyncSince(a, eventSet)
+      return since === undefined ? a : { ...a, since }
     })
     connection.request(["REQ", trace.id, ...newFilters], () => trace.sent())
   }
@@ -782,30 +785,32 @@ export class QueryManager extends EventEmitter<QueryManagerEvents> {
     eventSet: Array<TaggedNostrEvent>,
     filters: Array<ReqFilter>,
   ) {
-    const rs = RangeSync.forFetcher(async (rb, cb) => {
-      return await new Promise((resolve, reject) => {
-        const results = new NoteCollection()
-        const f = rb.buildRaw()
-        connection.on("unverifiedEvent", (c, e) => {
-          if (rb.id === c) {
-            cb?.([e])
-            results.add(e)
-          }
-        })
-        connection.on("eose", s => {
-          if (s === rb.id) {
-            resolve(results.takeSnapshot())
-          }
-        })
-        connection.request(["REQ", rb.id, ...f], undefined)
-      })
-    })
-    const latest = eventSet.reduce((acc, v) => (acc = v.created_at > acc ? v.created_at : acc), 0)
-    rs.setStartPoint(latest + 1)
-    rs.on("event", ev => {
-      ev.forEach(e => connection.emit("unverifiedEvent", trace.id, e))
-    })
     for (const f of filters) {
+      const rs = RangeSync.forFetcher(async (rb, cb) => {
+        return await new Promise((resolve, reject) => {
+          const results = new NoteCollection()
+          const f = rb.buildRaw()
+          connection.on("unverifiedEvent", (c, e) => {
+            if (rb.id === c) {
+              cb?.([e])
+              results.add(e)
+            }
+          })
+          connection.on("eose", s => {
+            if (s === rb.id) {
+              resolve(results.takeSnapshot())
+            }
+          })
+          connection.request(["REQ", rb.id, ...f], undefined)
+        })
+      })
+      const since = fallbackSyncSince(f, eventSet)
+      if (since !== undefined) {
+        rs.setStartPoint(since)
+      }
+      rs.on("event", ev => {
+        ev.forEach(e => connection.emit("unverifiedEvent", trace.id, e))
+      })
       rs.sync(f)
     }
   }

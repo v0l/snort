@@ -18,7 +18,8 @@ export class JsonEventSync<T> extends EventEmitter<JsonEventSyncEvents> {
   #log = debug("JsonEventSync")
   #sync: SafeSync
   #json: T
-  #readContent?: string
+  #loadedId?: string
+  #synced = false
 
   constructor(
     initValue: T,
@@ -32,6 +33,14 @@ export class JsonEventSync<T> extends EventEmitter<JsonEventSyncEvents> {
 
   get json(): T {
     return { ...this.#json }
+  }
+
+  get synced() {
+    return this.#synced
+  }
+
+  get #loaded() {
+    return this.#sync.didSync && this.#sync.value?.id === this.#loadedId
   }
 
   /**
@@ -58,18 +67,30 @@ export class JsonEventSync<T> extends EventEmitter<JsonEventSyncEvents> {
   }
 
   async sync(signer: EventSigner | undefined, system: SystemInterface, relays?: Array<string>) {
+    this.#synced = false
+    this.emit("change")
+    try {
+      return await this.#load(signer, system, relays)
+    } finally {
+      this.#synced = true
+      this.emit("change")
+    }
+  }
+
+  async #load(signer: EventSigner | undefined, system: SystemInterface, relays?: Array<string>) {
     const res = await this.#sync.sync(system, relays)
     this.#log("Sync result %O", res)
-    if (res) {
+    const value = this.#sync.value
+    if (value && value.id !== this.#loadedId) {
       if (this.encrypt) {
         if (!signer) return
-        await this.#decrypt(signer)
+        this.#json = JSON.parse(await decryptSigner(value.content, signer)) as T
       } else {
-        this.#json = JSON.parse(this.#sync.value!.content) as T
+        this.#json = JSON.parse(value.content) as T
       }
+      this.#loadedId = value.id
     }
 
-    this.emit("change")
     return res
   }
 
@@ -78,24 +99,16 @@ export class JsonEventSync<T> extends EventEmitter<JsonEventSyncEvents> {
    */
   async persist(signer: EventSigner, system: SystemInterface) {
     this.#log("Persisting: %O", this.#json)
+    if (!this.#loaded) {
+      throw new Error("Cannot save, the saved value has not been loaded")
+    }
     let next = this.#sync.value ? ({ ...this.#sync.value } as NostrEvent) : undefined
     let isNew = false
     if (!next) {
-      // create a new event if we already did sync and still undefined
-      if (this.#sync.didSync) {
-        const eb = new EventBuilder()
-        eb.fromLink(this.link)
-        next = eb.build()
-        isNew = true
-      } else {
-        throw new Error("Cannot persist with no previous value")
-      }
-    }
-
-    if (this.encrypt && next.content && !isNew && next.content !== this.#readContent) {
-      await this.#decrypt(signer)
-      this.emit("change")
-      throw new Error("The saved data was only just read, nothing was saved, please try again")
+      const eb = new EventBuilder()
+      eb.fromLink(this.link)
+      next = eb.build()
+      isNew = true
     }
 
     next.content = JSON.stringify(this.#json)
@@ -104,14 +117,8 @@ export class JsonEventSync<T> extends EventEmitter<JsonEventSyncEvents> {
     }
 
     await this.#sync.update(next, signer, system, !isNew)
-    this.#readContent = next.content
+    this.#loadedId = this.#sync.value?.id
     this.emit("change")
-  }
-
-  async #decrypt(signer: EventSigner) {
-    const content = this.#sync.value!.content
-    this.#json = JSON.parse(await decryptSigner(content, signer)) as T
-    this.#readContent = content
   }
 
   /**
