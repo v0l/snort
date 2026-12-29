@@ -1707,6 +1707,9 @@
   "aMaLBK": {
     "defaultMessage": "Supported Extensions"
   },
+  "aOO2aS": {
+    "defaultMessage": "Your preferences could not be saved: {error}"
+  },
   "aRex7h": {
     "defaultMessage": "Paid {amount} sats, fee {fee} sats"
   },
