@@ -42,7 +42,7 @@ export default function Poll(props: PollProps) {
 
   async function zapVote(ev: React.MouseEvent, opt: number) {
     ev.stopPropagation()
-    if (voting || !publisher) return
+    if (voting !== undefined || !publisher) return
 
     const amount = defaultZapAmount
     try {
@@ -71,8 +71,18 @@ export default function Poll(props: PollProps) {
         eb => eb.tag(["poll_option", opt.toString()]),
       )
 
-      const lnurl = props.ev.tags.find(a => a[0] === "zap")?.[1] || pollerProfile?.lud16 || pollerProfile?.lud06
-      if (!lnurl) return
+      let lnurl = props.ev.tags.find(a => a[0] === "zap")?.[1] || pollerProfile?.lud16 || pollerProfile?.lud06
+      if (!lnurl) {
+        const profile = await system.profileLoader.fetch(props.ev.pubkey)
+        lnurl = profile?.lud16 || profile?.lud06
+      }
+      if (!lnurl) {
+        throw new Error(
+          formatMessage({
+            defaultMessage: "Can't vote because the poll author has no lightning address",
+          }),
+        )
+      }
 
       const svc = new LNURL(lnurl)
       await svc.load()
