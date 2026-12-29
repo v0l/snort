@@ -147,16 +147,23 @@ test("attach a file from the media server list", async ({ page, relay }) => {
   expect(ev.content).toContain(`${StoredBlob}.png`)
 })
 
-test("agent chat runs a tool and answers", async ({ page, http }) => {
-  await page.goto("/agent")
-  await page.getByPlaceholder("Ask me anything...").fill("who is bob?")
-  await page.getByRole("button", { name: "Send" }).click()
-  await expect(page.getByText("who is bob?")).toBeVisible()
-  await expect(page.getByText("→ search_username")).toBeVisible()
-  await expect(page.getByText("Results:")).toBeVisible()
-  await expect(page.locator("strong", { hasText: "Bob Builder" })).toBeVisible()
-  expect(http.aiRequests).toHaveLength(2)
-})
+for (const { when, profileDelay } of [
+  { when: "", profileDelay: 0 },
+  { when: " before profiles have loaded", profileDelay: 60_000 },
+]) {
+  test(`agent chat runs a tool and answers${when}`, async ({ page, relay, http }) => {
+    relay.delayedKinds = [EventKind.SetMetadata]
+    relay.replyDelay = profileDelay
+    await page.goto("/agent")
+    await page.getByPlaceholder("Ask me anything...").fill("who is bob?")
+    await page.getByRole("button", { name: "Send" }).click()
+    await expect(page.getByText("who is bob?")).toBeVisible()
+    await expect(page.getByText("→ search_username")).toBeVisible()
+    await expect(page.getByText("Results:")).toBeVisible()
+    await expect(page.locator("strong", { hasText: "Bob Builder" })).toBeVisible()
+    expect(http.aiRequests).toHaveLength(2)
+  })
+}
 
 test("unknown kinds offer app handlers", async ({ page, context, world }) => {
   const link = NostrLink.fromEvent(world.notes.carolRepo)

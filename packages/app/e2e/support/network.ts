@@ -201,7 +201,8 @@ export async function mockHttp(context: BrowserContext, origin: string): Promise
     }
     if (url.hostname === "profiles.v0l.io" && url.pathname === "/api/search") {
       const q = (url.searchParams.get("q") ?? "").toLowerCase()
-      return json(route, RemoteProfile.name.startsWith(q) ? [RemoteProfile] : [])
+      const known = [RemoteProfile, { pubkey: bob.pubkey, name: bob.name, display_name: bob.displayName }]
+      return json(route, known.filter(p => p.name.startsWith(q)))
     }
     if (url.hostname === "api.nostr.band") {
       if (url.pathname.startsWith("/v0/trending/hashtags")) {

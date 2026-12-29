@@ -17,7 +17,7 @@ import { z } from "zod"
 import { RequestBuilder, type ReqFilter, type UserMetadata, NostrLink, tryParseNostrLink } from "@snort/system"
 import { SnortSystemPrompt } from "@/Agent/system-prompt"
 import useEventPublisher from "./useEventPublisher"
-import useProfileSearch from "./useProfileSearch"
+import { useMentionSearch } from "./useProfileSearch"
 import usePreferences from "./usePreferences"
 import { hexToBech32, NostrPrefix } from "@snort/shared"
 
@@ -100,7 +100,7 @@ interface AgentInstance {
 export function useAiAgent() {
   const agentRef = useRef<AgentInstance | null>(null)
   const { publisher, system } = useEventPublisher()
-  const search = useProfileSearch()
+  const search = useMentionSearch()
   const agentConfig = usePreferences(s => ({
     url: s.agentUrl,
     key: s.agentKey,
@@ -199,7 +199,7 @@ export function useAiAgent() {
         }),
         execute: async input => {
           try {
-            const results = search(input.query)
+            const results = await search(input.query)
             if (!results || results.length === 0) {
               return "No users found"
             }
