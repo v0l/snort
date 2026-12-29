@@ -1873,6 +1873,16 @@
       "value": "Server"
     }
   ],
+  "F3XT31": [
+    {
+      "type": 0,
+      "value": "Could not save your mute list: "
+    },
+    {
+      "type": 1,
+      "value": "reason"
+    }
+  ],
   "F3l7xL": [
     {
       "type": 0,
@@ -3295,6 +3305,16 @@
     {
       "type": 0,
       "value": "Bookmark"
+    }
+  ],
+  "RxMohZ": [
+    {
+      "type": 0,
+      "value": "Could not save your settings: "
+    },
+    {
+      "type": 1,
+      "value": "reason"
     }
   ],
   "S/NV2G": [

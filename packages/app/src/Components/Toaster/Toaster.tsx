@@ -35,6 +35,15 @@ class ToasterSlots extends ExternalStore<Array<ToastNotification>> {
 
 export const Toastore = new ToasterSlots()
 
+export async function saveOrToast(save: () => Promise<void>, message: (reason: string) => ReactNode) {
+  try {
+    await save()
+  } catch (e) {
+    console.error(e)
+    Toastore.push({ element: message(e instanceof Error ? e.message : String(e)) })
+  }
+}
+
 export default function Toaster() {
   const toast = useSyncExternalStore(
     c => Toastore.hook(c),
@@ -45,9 +54,9 @@ export default function Toaster() {
   if (!hydrated) return null
 
   return createPortal(
-    <div className="fixed bottom-0.5 left-0.5 flex flex-col-reverse z-[9999] gap-1">
+    <div className="fixed bottom-20 md:bottom-0.5 left-0.5 right-0.5 md:right-auto flex flex-col-reverse items-start z-[9999] gap-1">
       {toast.map(a => (
-        <div className="px-3 py-2 rounded-lg border gap-2 fade-in" key={a.id}>
+        <div className="px-3 py-2 rounded-lg border bg-layer-1 gap-2 fade-in" key={a.id}>
           {a.icon && <Icon name={a.icon} />}
           {typeof a.element === "function" ? a.element(() => Toastore.remove(a.id)) : a.element}
         </div>

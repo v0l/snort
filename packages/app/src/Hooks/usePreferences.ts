@@ -1,3 +1,7 @@
+import { createElement } from "react"
+import { FormattedMessage } from "react-intl"
+
+import { saveOrToast } from "@/Components/Toaster/Toaster"
 import { DefaultPreferences, saveAppData, updateAppData, type UserPreferences } from "@/Utils/Login"
 
 import useLogin from "./useLogin"
@@ -38,7 +42,14 @@ export function useAllPreferences() {
       })
     },
     save: async () => {
-      await saveAppData(id)
+      await saveOrToast(
+        () => saveAppData(id),
+        reason =>
+          createElement(FormattedMessage, {
+            defaultMessage: "Could not save your settings: {reason}",
+            values: { reason },
+          }),
+      )
     },
   }
 }

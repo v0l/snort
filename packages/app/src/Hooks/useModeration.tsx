@@ -7,7 +7,9 @@ import {
   type ToNostrEventTag,
   UnknownTag,
 } from "@snort/system"
+import { FormattedMessage } from "react-intl"
 
+import { saveOrToast } from "@/Components/Toaster/Toaster"
 import useLogin from "@/Hooks/useLogin"
 
 import useWoT from "./useWoT"
@@ -33,16 +35,23 @@ export default function useModeration() {
     return state.muted.some(a => a.equals(link)) || (state.appdata?.preferences.muteWithWoT && distance > 2)
   }
 
+  async function saveMuteList() {
+    await saveOrToast(
+      () => state.saveList(EventKind.MuteList),
+      reason => <FormattedMessage defaultMessage="Could not save your mute list: {reason}" values={{ reason }} />,
+    )
+  }
+
   async function unmute(id: string) {
     const link = NostrLink.publicKey(id)
     state.unmute(link)
-    await state.saveList(EventKind.MuteList)
+    await saveMuteList()
   }
 
   async function mute(id: string) {
     const link = NostrLink.publicKey(id)
     state.mute(link)
-    await state.saveList(EventKind.MuteList)
+    await saveMuteList()
   }
 
   async function muteAll(ids: string[]) {
@@ -50,7 +59,7 @@ export default function useModeration() {
     for (const link of links) {
       state.mute(link)
     }
-    await state.saveList(EventKind.MuteList)
+    await saveMuteList()
   }
 
   function isMutedWord(word: string) {
@@ -63,12 +72,12 @@ export default function useModeration() {
     for (const w of words) {
       state.addToList(EventKind.MuteList, new MutedWordTag(w.toLowerCase()))
     }
-    await state.saveList(EventKind.MuteList)
+    await saveMuteList()
   }
 
   async function removeMutedWord(word: string) {
     state.removeFromList(EventKind.MuteList, new MutedWordTag(word.toLowerCase()))
-    await state.saveList(EventKind.MuteList)
+    await saveMuteList()
   }
 
   function isEventMuted(ev: TaggedNostrEvent | NostrEvent) {
