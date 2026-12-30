@@ -1,3 +1,30 @@
+# v0.5.7
+
+## Added
+
+- `@snort/brand` package with the Snort logos, React components and style guide
+
+## Changed
+
+- New Snort logo in the app and app icons
+- Replaced the offline relay.nostr.band in the default relays
+- Server rendering has a bounded memory use and render queue
+- @snort/shared 2.0.2, @snort/system 2.2.2
+
+## Fixed
+
+- Lists such as mutes and relays are never published over a copy that has not been read, including private entries
+- Unsaved mute and relay changes are counted as pending, and a failed save of lists or settings is shown
+- Added relays show up immediately and relays are kept when editing
+- Preferences changed while still loading are no longer lost
+- A profile upload is no longer overwritten by a late profile load
+- Older direct messages load again after a restart, and a malformed one no longer breaks the chat list
+- Events refused with auth-required are sent again after signing in to the relay
+- Errors on a closing relay connection during sign in
+- A second broadcast no longer hangs on the relay lookup, and failed queries are released
+- Profiles loaded from cache now update on screen, and agent user search works before profiles load
+- Each server rendered page has its own title and canonical link
+
 # v0.5.6
 
 ## Added
