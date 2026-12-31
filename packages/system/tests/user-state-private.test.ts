@@ -141,4 +141,17 @@ describe("private list entries that could not be read are never published over",
     signer.refuse = false
     expect(muted(await load())).toEqual([alice])
   })
+
+  test("private entries can still be added after a public one", async () => {
+    const { load } = await setup()
+    const state = await load()
+
+    state.addToList(EventKind.MuteList, new UnknownTag(["word", "spam"]))
+    await state.saveList(EventKind.MuteList)
+    expect(muted(state)).toEqual([alice])
+    state.mute(NostrLink.publicKey(bob))
+    await state.saveList(EventKind.MuteList)
+
+    expect(muted(await load())).toEqual([alice, bob])
+  })
 })
