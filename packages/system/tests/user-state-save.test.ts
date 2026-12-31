@@ -4,6 +4,7 @@ import {
   EventKind,
   type EventSigner,
   type NostrEvent,
+  NostrLink,
   PrivateKeySigner,
   type RequestBuilder,
   type SystemInterface,
@@ -22,12 +23,13 @@ interface SetupOptions {
   signer?: EventSigner | null
   withAppdata?: boolean
   earlyChange?: { theme: string }
+  contacts?: Array<Array<string>>
 }
 
 async function setup(options: SetupOptions = {}) {
-  const { signer: stateSigner = signer, withAppdata = true, earlyChange } = options
+  const { signer: stateSigner = signer, withAppdata = true, earlyChange, contacts = [["p", "a".repeat(64)]] } = options
   const events = [
-    await stored(EventKind.ContactList, "", [["p", "a".repeat(64)]]),
+    await stored(EventKind.ContactList, "", contacts),
     await stored(EventKind.Relays, "", [["r", "wss://a.example/"]]),
     await stored(EventKind.MuteList, await signer.nip44Encrypt(JSON.stringify([["p", "b".repeat(64)]]), pubkey)),
     await stored(EventKind.AppData, await signer.nip44Encrypt(JSON.stringify({ theme: "system" }), pubkey), [
@@ -114,5 +116,70 @@ describe("UserState saving", () => {
     const { state } = await setup({ signer: null, withAppdata: false })
     state.setAppData({ theme: "light" })
     expect(state.pendingChanges).toBe(0)
+  })
+
+  test("saveAll only publishes what changed", async () => {
+    const { state, published } = await setup()
+
+    state.setAppData({ theme: "light" })
+    await state.saveAll()
+
+    expect(published.map(e => e.kind)).toEqual([EventKind.AppData])
+  })
+
+  test("saveAll does not publish a contact list with duplicate tags again", async () => {
+    const follow = ["p", "a".repeat(64)]
+    const { state, published } = await setup({ contacts: [follow, follow] })
+
+    state.setAppData({ theme: "light" })
+    await state.saveAll()
+
+    expect(published.map(e => e.kind)).toEqual([EventKind.AppData])
+  })
+
+  test("saveAll does not publish lists that are already saved", async () => {
+    const { state, published } = await setup()
+    state.follow(NostrLink.publicKey("c".repeat(64)))
+    await state.saveContacts()
+    state.addRelay("wss://b.example/", { read: true, write: true })
+    await state.saveRelays()
+    state.mute(NostrLink.publicKey("d".repeat(64)))
+    await state.saveList(EventKind.MuteList)
+    published.length = 0
+
+    state.setAppData({ theme: "light" })
+    await state.saveAll()
+
+    expect(published.map(e => e.kind)).toEqual([EventKind.AppData])
+  })
+
+  test("saveAll publishes list changes made while the list was being saved", async () => {
+    const { state, published } = await setup()
+    state.mute(NostrLink.publicKey("c".repeat(64)))
+    const saving = state.saveList(EventKind.MuteList)
+    state.mute(NostrLink.publicKey("d".repeat(64)))
+    await saving
+    published.length = 0
+
+    await state.saveAll()
+
+    expect(published.map(e => e.kind)).toEqual([EventKind.MuteList])
+    const muted = JSON.parse(await signer.nip44Decrypt(published[0].content, pubkey))
+    expect(muted.map((t: Array<string>) => t[1][0])).toEqual(["b", "c", "d"])
+  })
+
+  test("saveAll publishes a list again after its save failed", async () => {
+    const { state, published, system } = await setup()
+    const broadcast = system.BroadcastEvent
+    system.BroadcastEvent = async () => {
+      throw new Error("Offline")
+    }
+    state.follow(NostrLink.publicKey("c".repeat(64)))
+    await expect(state.saveContacts()).rejects.toThrow("Offline")
+    system.BroadcastEvent = broadcast
+
+    await state.saveAll()
+
+    expect(published.map(e => e.kind)).toEqual([EventKind.ContactList])
   })
 })
