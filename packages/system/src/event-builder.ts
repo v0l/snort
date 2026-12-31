@@ -64,7 +64,7 @@ export class EventBuilder {
   }
 
   tag(t: Array<string>): EventBuilder {
-    const duplicate = this.#tags.some(a => a.length === t.length && a.every((b, i) => b !== a[i]))
+    const duplicate = this.#tags.some(a => a.length === t.length && a.every((b, i) => b === t[i]))
     if (duplicate) return this
     this.#tags.push(t)
     return this
