@@ -190,8 +190,8 @@ export class UserState<TAppData> extends EventEmitter<UserStateEvents> {
     const synced = [this.#contacts, this.#relays, ...(this.#standardLists?.values() ?? [])]
     let count = synced.filter(a => a?.hasPendingChanges).length
 
-    // Check app data for pending changes
-    if (this.#appdata && this.#appdata.hasPendingChanges) {
+    // Check app data for pending changes, nothing can be saved without a signer
+    if (this.#signer && this.#appdata?.hasPendingChanges) {
       count++
     }
 

@@ -19,6 +19,7 @@ export class JsonEventSync<T> extends EventEmitter<JsonEventSyncEvents> {
   #sync: SafeSync
   #json: T
   #loadedId?: string
+  #savedJson: string
   #synced = false
 
   constructor(
@@ -29,6 +30,7 @@ export class JsonEventSync<T> extends EventEmitter<JsonEventSyncEvents> {
     super()
     this.#sync = new SafeSync(link)
     this.#json = initValue
+    this.#savedJson = JSON.stringify(initValue)
   }
 
   get json(): T {
@@ -47,14 +49,7 @@ export class JsonEventSync<T> extends EventEmitter<JsonEventSyncEvents> {
    * Check if there are pending changes (local value differs from synced value)
    */
   get hasPendingChanges(): boolean {
-    if (!this.#sync.value) return false
-
-    try {
-      const syncedJson = JSON.parse(this.#sync.value.content)
-      return JSON.stringify(syncedJson) !== JSON.stringify(this.#json)
-    } catch {
-      return false
-    }
+    return this.#loaded && this.#savedJson !== JSON.stringify(this.#json)
   }
 
   /**
@@ -89,6 +84,7 @@ export class JsonEventSync<T> extends EventEmitter<JsonEventSyncEvents> {
         this.#json = JSON.parse(value.content) as T
       }
       this.#loadedId = value.id
+      this.#savedJson = JSON.stringify(this.#json)
     }
 
     return res
@@ -111,13 +107,12 @@ export class JsonEventSync<T> extends EventEmitter<JsonEventSyncEvents> {
       isNew = true
     }
 
-    next.content = JSON.stringify(this.#json)
-    if (this.encrypt) {
-      next.content = await signer.nip44Encrypt(next.content, await signer.getPubKey())
-    }
+    const json = JSON.stringify(this.#json)
+    next.content = this.encrypt ? await signer.nip44Encrypt(json, await signer.getPubKey()) : json
 
     await this.#sync.update(next, signer, system, !isNew)
     this.#loadedId = this.#sync.value?.id
+    this.#savedJson = json
     this.emit("change")
   }
 
