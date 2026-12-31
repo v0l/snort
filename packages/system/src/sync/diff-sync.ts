@@ -38,6 +38,7 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
   #sync: SafeSync
   #changes: Array<TagDiff> = []
   #changesEncrypted: Array<TagDiff> = []
+  #savedChanges = 0
   #decrypted?: { content: string; plain: string }
 
   constructor(
@@ -75,15 +76,15 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
     return this.#changes.length > 0 || this.#changesEncrypted.length > 0
   }
 
+  /**
+   * Check if there are changes which are not saved yet
+   */
   get hasPendingChanges() {
-    if (!this.hasChanges) return false
-    const differs = (from: Array<Array<string>>, to: Array<Array<string>>) =>
-      JSON.stringify(this.#applyChanges(from, [])) !== JSON.stringify(to)
-    const encrypted = this.encryptedTags
-    return (
-      differs(this.#sync.value?.tags ?? [], this.tags) ||
-      differs(encrypted, this.#applyChanges(encrypted, this.#changesEncrypted))
-    )
+    return this.#changeCount > this.#savedChanges
+  }
+
+  get #changeCount() {
+    return this.#changes.length + this.#changesEncrypted.length
   }
 
   /**
@@ -147,6 +148,7 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
       await this.#afterSync(signer)
     }
 
+    const changeCount = this.#changeCount
     const isNew = this.#sync.value === undefined
     const hasPrivateChanges = this.#changesEncrypted.length > 0
     if (hasPrivateChanges) {
@@ -160,6 +162,7 @@ export class DiffSyncTags extends EventEmitter<DiffSyncTagsEvents> {
       nextDecrypted = { content: next.content, plain }
     }
     await this.#sync.update(next, signer, system, !isNew)
+    this.#savedChanges = changeCount
 
     // update decrypted content after internal sync update
     this.#decrypted = nextDecrypted

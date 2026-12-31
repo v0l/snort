@@ -190,8 +190,8 @@ export class UserState<TAppData> extends EventEmitter<UserStateEvents> {
     const synced = [this.#contacts, this.#relays, ...(this.#standardLists?.values() ?? [])]
     let count = synced.filter(a => a?.hasPendingChanges).length
 
-    // Check app data for pending changes
-    if (this.#appdata && this.#appdata.hasPendingChanges) {
+    // Check app data for pending changes, nothing can be saved without a signer
+    if (this.#signer && this.#appdata?.hasPendingChanges) {
       count++
     }
 
@@ -321,14 +321,16 @@ export class UserState<TAppData> extends EventEmitter<UserStateEvents> {
   async saveAll() {
     this.#ensureInit()
     const tasks: Promise<void>[] = []
+    const relaysChanged = this.#relays?.hasPendingChanges
 
     // Save contacts if there are changes
-    if (this.#contacts && (this.#contacts.hasChanges || (this.#relays?.hasChanges && this.#contacts.value))) {
+    if (this.#contacts && (this.#contacts.hasPendingChanges || (relaysChanged && this.#contacts.value))) {
       const content = JSON.stringify(this.#relaysObject())
       tasks.push(this.#contacts.persist(this.#signer!, this.#system!, content))
     }
 
-    if (this.#relays) {
+    // Save relays if there are changes
+    if (this.#relays && relaysChanged) {
       tasks.push(this.#relays.persist(this.#signer!, this.#system!))
     }
 
@@ -337,10 +339,12 @@ export class UserState<TAppData> extends EventEmitter<UserStateEvents> {
       tasks.push(this.#appdata.persist(this.#signer!, this.#system!))
     }
 
-    // Save all standard lists
+    // Save standard lists if there are changes
     if (this.#standardLists) {
       for (const list of this.#standardLists.values()) {
-        tasks.push(list.persist(this.#signer!, this.#system!))
+        if (list.hasPendingChanges) {
+          tasks.push(list.persist(this.#signer!, this.#system!))
+        }
       }
     }
 
